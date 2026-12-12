@@ -66,8 +66,10 @@ collection (deleted, made private) are left out.
 \examples{
 stats <- get_example_stats()
 view_card(card = plot_stats_card(stats = stats, file = NULL), where = "plots")
-card <- plot_stats_card(stats = stats, file = NULL, theme = "light",
-                        panels = c("views", "top_starred", "languages"))
+card <- plot_stats_card(
+  stats = stats, file = NULL, theme = "light",
+  panels = c("views", "top_starred", "languages")
+)
 view_card(card = card, where = "plots")
 
 \dontrun{

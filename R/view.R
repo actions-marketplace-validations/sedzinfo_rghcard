@@ -59,14 +59,19 @@ view_card <- function(card, where = c("viewer", "plots")) {
 card_source <- function(card) {
   if (!is.character(card) || length(card) != 1 || is.na(card)) {
     stop("`card` must be a card: the file that a card function drew, or its SVG code.",
-         call. = FALSE)
+      call. = FALSE
+    )
   }
-  if (grepl("<svg", card, fixed = TRUE)) return(list(svg = card, png = NULL))
+  if (grepl("<svg", card, fixed = TRUE)) {
+    return(list(svg = card, png = NULL))
+  }
   if (!grepl("\\.(svg|png)$", card, ignore.case = TRUE)) {
     stop("`card` must be an .svg or a .png file, or the SVG code of a card.", call. = FALSE)
   }
   if (!file.exists(card)) stop("There is no card at ", card, ".", call. = FALSE)
-  if (grepl("\\.png$", card, ignore.case = TRUE)) return(list(svg = NULL, png = card))
+  if (grepl("\\.png$", card, ignore.case = TRUE)) {
+    return(list(svg = NULL, png = card))
+  }
   list(svg = paste(readLines(card, warn = FALSE, encoding = "UTF-8"), collapse = "\n"), png = NULL)
 }
 ##########################################################################################
@@ -94,8 +99,10 @@ card_page <- function(source) {
   if (is.null(source$svg)) {
     file.copy(source$png, file.path(dir, "card.png"))
     title <- esc(basename(source$png))
-    body <- sprintf('<img src="card.png" width="%d" alt="%s">',
-                    png_width(source$png) %/% 2, title)
+    body <- sprintf(
+      '<img src="card.png" width="%d" alt="%s">',
+      png_width(source$png) %/% 2, title
+    )
   } else {
     # the root element says what the card shows, such as "GitHub statistics of example-user"
     label <- regmatches(source$svg, regexec('aria-label="([^"]*)"', source$svg))[[1]][2]
@@ -132,7 +139,7 @@ card_page <- function(source) {
 #' \dontrun{
 #' # a card saved as a PNG file
 #' file <- plot_stats_card(stats = get_example_stats(), file = "rghcard-stats.png")
-#' rghcard:::png_width(file = file)   # twice the width of the card
+#' rghcard:::png_width(file = file) # twice the width of the card
 #' view_card(card = file, where = "plots")
 #' }
 png_width <- function(file) {
@@ -158,13 +165,17 @@ card_plot <- function(source) {
   if (is.null(source$svg)) {
     if (!requireNamespace("png", quietly = TRUE)) {
       stop("A PNG card needs the png package in the Plots pane: install.packages(\"png\"), or ",
-           "draw the card as an SVG.", call. = FALSE)
+        "draw the card as an SVG.",
+        call. = FALSE
+      )
     }
     picture <- png::readPNG(source$png, native = TRUE)
   }
   grid::grid.newpage()
-  grid::grid.draw(grid::gTree(svg = source$svg, picture = picture, name = "rghcard-card",
-                              cl = "rghcard_card"))
+  grid::grid.draw(grid::gTree(
+    svg = source$svg, picture = picture, name = "rghcard-card",
+    cl = "rghcard_card"
+  ))
   invisible()
 }
 ##########################################################################################
@@ -181,17 +192,21 @@ card_plot <- function(source) {
 #' @keywords internal
 #' @exportS3Method grid::makeContent
 #' @examples
-#' card <- grid::gTree(svg = plot_stats_card(stats = get_example_stats(), file = NULL),
-#'                     picture = NULL, cl = "rghcard_card")
+#' card <- grid::gTree(
+#'   svg = plot_stats_card(stats = get_example_stats(), file = NULL),
+#'   picture = NULL, cl = "rghcard_card"
+#' )
 #' grid::grid.newpage()
-#' grid::grid.draw(card)   # grid calls makeContent() as it draws the card
+#' grid::grid.draw(card) # grid calls makeContent() as it draws the card
 makeContent.rghcard_card <- function(x) {
   picture <- x$picture
   if (is.null(picture)) {
     # the inches that the card takes, as wide as the device lets it, and the pixels in an inch
     size <- svg_size(x$svg)
-    space <- c(grid::convertWidth(grid::unit(1, "npc"), "inches", valueOnly = TRUE),
-               grid::convertHeight(grid::unit(1, "npc"), "inches", valueOnly = TRUE))
+    space <- c(
+      grid::convertWidth(grid::unit(1, "npc"), "inches", valueOnly = TRUE),
+      grid::convertHeight(grid::unit(1, "npc"), "inches", valueOnly = TRUE)
+    )
     inches <- min(space[1], space[2] * size[1] / size[2])
     ppi <- grDevices::dev.size("px")[1] / grDevices::dev.size("in")[1]
     pixels <- min(max(round(2 * inches * ppi), 16), 4000)
@@ -212,8 +227,10 @@ makeContent.rghcard_card <- function(x) {
 #' rghcard:::svg_size(svg = plot_stats_card(stats = get_example_stats(), file = NULL))
 svg_size <- function(svg) {
   root <- regmatches(svg, regexpr("<svg[^>]*>", svg))
-  size <- suppressWarnings(as.numeric(c(sub('.*\\swidth="([0-9.]+)".*', "\\1", root),
-                                        sub('.*\\sheight="([0-9.]+)".*', "\\1", root))))
+  size <- suppressWarnings(as.numeric(c(
+    sub('.*\\swidth="([0-9.]+)".*', "\\1", root),
+    sub('.*\\sheight="([0-9.]+)".*', "\\1", root)
+  )))
   if (length(size) != 2 || anyNA(size) || any(size <= 0)) size <- c(900, 490)
   size
 }

@@ -276,8 +276,10 @@ Two or three share it, in the order given. Here the code card shows the bytes of
 language next to the commits per language, a chart of the contributions card:
 
 ```{r two, eval = FALSE}
-plot_code_card(stats = stats, file = "rghcard-code.svg",
-               panels = c("code_languages", "commit_languages"))
+plot_code_card(
+  stats = stats, file = "rghcard-code.svg",
+  panels = c("code_languages", "commit_languages")
+)
 ```
 
 ```{r two-show, echo = FALSE}
@@ -289,37 +291,43 @@ explains them:
 
 ```{r charts, echo = FALSE}
 charts <- data.frame(
-  card = rep(paste0("`plot_", c("contributions", "stats", "activity", "visitors", "actions",
-                                "code"), "_card()`"), c(3, 6, 3, 3, 3, 5)),
-  chart = c("contributions", "commit_languages", "languages",
-            "views", "clones", "actions", "top_viewed", "top_cloned", "top_starred",
-            "contribution_types", "weekdays", "top_committed",
-            "visitors", "referrers", "top_pages",
-            "top_workflows", "run_time", "top_failed",
-            "code_languages", "stars_history", "largest", "top_forked", "top_watched"),
-  shows = c("Contributions per month, in the last 12 months",
-            "Commits per language, as a ring",
-            "Repositories per main language, as a ring",
-            "Page views per day",
-            "Clones per day",
-            "GitHub Actions runs per day",
-            "The five repositories with the most page views",
-            "The five repositories with the most clones",
-            "The five repositories with the most stars",
-            "Contributions by type, as a ring",
-            "Contributions per day of the week, in the last 12 months",
-            "The five repositories with the most commits of the user",
-            "Unique visitors per day",
-            "The five sites that sent the most page views",
-            "The five most viewed pages",
-            "The five workflows with the most runs",
-            "The five repositories whose runs took longest",
-            "The five workflows with the most failed runs",
-            "Bytes of code per language, as a ring",
-            "Stars at the end of each month, in the last 12 months",
-            "The five repositories with the most code",
-            "The five repositories with the most forks",
-            "The five repositories with the most watchers")
+  card = rep(paste0("`plot_", c(
+    "contributions", "stats", "activity", "visitors", "actions",
+    "code"
+  ), "_card()`"), c(3, 6, 3, 3, 3, 5)),
+  chart = c(
+    "contributions", "commit_languages", "languages",
+    "views", "clones", "actions", "top_viewed", "top_cloned", "top_starred",
+    "contribution_types", "weekdays", "top_committed",
+    "visitors", "referrers", "top_pages",
+    "top_workflows", "run_time", "top_failed",
+    "code_languages", "stars_history", "largest", "top_forked", "top_watched"
+  ),
+  shows = c(
+    "Contributions per month, in the last 12 months",
+    "Commits per language, as a ring",
+    "Repositories per main language, as a ring",
+    "Page views per day",
+    "Clones per day",
+    "GitHub Actions runs per day",
+    "The five repositories with the most page views",
+    "The five repositories with the most clones",
+    "The five repositories with the most stars",
+    "Contributions by type, as a ring",
+    "Contributions per day of the week, in the last 12 months",
+    "The five repositories with the most commits of the user",
+    "Unique visitors per day",
+    "The five sites that sent the most page views",
+    "The five most viewed pages",
+    "The five workflows with the most runs",
+    "The five repositories whose runs took longest",
+    "The five workflows with the most failed runs",
+    "Bytes of code per language, as a ring",
+    "Stars at the end of each month, in the last 12 months",
+    "The five repositories with the most code",
+    "The five repositories with the most forks",
+    "The five repositories with the most watchers"
+  )
 )
 # every chart that the cards know, and no other: a new one fails the build until it is listed
 stopifnot(setequal(charts$chart, rghcard:::panel_kinds), !anyDuplicated(charts$chart))
@@ -347,8 +355,10 @@ These options change a card:
 * `width` is the width of the card in pixels, 900 by default; its height follows.
 
 ```{r options, eval = FALSE}
-plot_actions_card(stats = stats, file = "rghcard-actions-light.svg", theme = "light",
-                  days = 14, title = "My workflows", width = 700)
+plot_actions_card(
+  stats = stats, file = "rghcard-actions-light.svg", theme = "light",
+  days = 14, title = "My workflows", width = 700
+)
 ```
 
 ```{r options-show, echo = FALSE}

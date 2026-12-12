@@ -20,10 +20,14 @@ row with the key of an older one replaces it: the traffic of the current day is 
 when it is read, and the next collection brings the full day.
 }
 \examples{
-old <- data.frame(repo = "rwf", date = c("2026-12-01", "2026-12-02"), count = c(45, 10),
-                  uniques = c(9, 3))
-new <- data.frame(repo = "rwf", date = c("2026-12-02", "2026-12-03"), count = c(38, 7),
-                  uniques = c(8, 2))
+old <- data.frame(
+  repo = "rwf", date = c("2026-12-01", "2026-12-02"), count = c(45, 10),
+  uniques = c(9, 3)
+)
+new <- data.frame(
+  repo = "rwf", date = c("2026-12-02", "2026-12-03"), count = c(38, 7),
+  uniques = c(8, 2)
+)
 rghcard:::merge_history(old = old, new = new, name = "views")
 }
 \keyword{internal}

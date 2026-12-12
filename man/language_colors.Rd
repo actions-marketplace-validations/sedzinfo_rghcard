@@ -21,9 +21,13 @@ every ring and on every card. \code{"Other"}, and a language without a color, ar
 \code{\link[=visible_color]{visible_color()}} makes a color that would fade into the surface of the card stand out.
 }
 \examples{
-rghcard:::language_colors(languages = c("R", "Python", "PowerShell", "Other"),
-                          col = rghcard:::card_colors(theme = "dark"))
-rghcard:::language_colors(languages = c("JavaScript", "Shell"),
-                          col = rghcard:::card_colors(theme = "light"))
+rghcard:::language_colors(
+  languages = c("R", "Python", "PowerShell", "Other"),
+  col = rghcard:::card_colors(theme = "dark")
+)
+rghcard:::language_colors(
+  languages = c("JavaScript", "Shell"),
+  col = rghcard:::card_colors(theme = "light")
+)
 }
 \keyword{internal}

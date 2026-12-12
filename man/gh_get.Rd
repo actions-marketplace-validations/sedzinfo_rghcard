@@ -25,8 +25,10 @@ file that does not exist.
 }
 \examples{
 \dontrun{
-rghcard:::gh_get(endpoint = "/repos/{owner}/{repo}/traffic/views", owner = "octocat",
-                 repo = "Hello-World")
+rghcard:::gh_get(
+  endpoint = "/repos/{owner}/{repo}/traffic/views", owner = "octocat",
+  repo = "Hello-World"
+)
 }
 }
 \keyword{internal}

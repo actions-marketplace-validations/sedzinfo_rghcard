@@ -24,8 +24,10 @@ names.
 \dontrun{
 # the table saved as rghcard-data/views.csv
 dir.create("rghcard-data", showWarnings = FALSE)
-rghcard:::write_table(df = rghcard:::empty_table(name = "views"), dir = "rghcard-data",
-                      name = "views")
+rghcard:::write_table(
+  df = rghcard:::empty_table(name = "views"), dir = "rghcard-data",
+  name = "views"
+)
 readLines(file.path("rghcard-data", "views.csv"))
 }
 }

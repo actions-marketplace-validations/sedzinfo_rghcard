@@ -9,22 +9,26 @@ dir.create(dir, recursive = TRUE, showWarnings = FALSE)
 today <- as.Date("2026-12-03")
 days <- seq(today - 30, today - 1, by = "day")
 n <- length(days)
-weekday <- ifelse(format(days, "%u") %in% c("6", "7"), 0.5, 1.15)   # quieter weekends
+weekday <- ifelse(format(days, "%u") %in% c("6", "7"), 0.5, 1.15) # quieter weekends
 write <- function(df, name) utils::write.csv(df, file.path(dir, paste0(name, ".csv")), row.names = FALSE)
 
-repo <- c("tidysurvey", "plotkit", "shiny-weather", "thesis", "workshop-2026", "website",
-          "dotfiles", "pyscripts")
-write(data.frame(date = format(today), repo = repo, private = FALSE, fork = FALSE, archived = FALSE,
-                 stars = c(48, 23, 12, 3, 7, 2, 1, 5), forks = c(9, 4, 2, 0, 3, 0, 0, 1),
-                 watchers = c(6, 4, 2, 1, 2, 1, 1, 1), open_issues = c(5, 2, 1, 0, 0, 0, 0, 1),
-                 size_mb = c(3.4, 1.2, 0.8, 12.5, 6.1, 2.3, 0.1, 0.4),
-                 language = c("R", "R", "R", "TeX", "R", "HTML", "Shell", "Python"),
-                 last_push = format(today - c(1, 3, 8, 40, 12, 2, 90, 25))), "repos")
+repo <- c(
+  "tidysurvey", "plotkit", "shiny-weather", "thesis", "workshop-2026", "website",
+  "dotfiles", "pyscripts"
+)
+write(data.frame(
+  date = format(today), repo = repo, private = FALSE, fork = FALSE, archived = FALSE,
+  stars = c(48, 23, 12, 3, 7, 2, 1, 5), forks = c(9, 4, 2, 0, 3, 0, 0, 1),
+  watchers = c(6, 4, 2, 1, 2, 1, 1, 1), open_issues = c(5, 2, 1, 0, 0, 0, 0, 1),
+  size_mb = c(3.4, 1.2, 0.8, 12.5, 6.1, 2.3, 0.1, 0.4),
+  language = c("R", "R", "R", "TeX", "R", "HTML", "Shell", "Python"),
+  last_push = format(today - c(1, 3, 8, 40, 12, 2, 90, 25))
+), "repos")
 
 traffic <- function(mean, spike = 0, spike_day = 18) {
   do.call(rbind, lapply(seq_along(repo), function(i) {
     count <- rpois(n, mean[i] * weekday)
-    if (i == 1) count[spike_day] <- count[spike_day] + spike   # a release of tidysurvey
+    if (i == 1) count[spike_day] <- count[spike_day] + spike # a release of tidysurvey
     uniques <- ifelse(count > 0, pmax(1, round(count * runif(n, 0.3, 0.7))), 0)
     data.frame(repo = repo[i], date = format(days), count = count, uniques = uniques)
   }))
@@ -34,28 +38,42 @@ clones <- traffic(c(20, 9, 8, 1, 2, 6, 0.5, 1), spike = 30)
 write(views, "views")
 write(clones, "clones")
 
-write(data.frame(fetched = format(today),
-                 repo = c("tidysurvey", "tidysurvey", "plotkit", "shiny-weather"),
-                 release = c("v1.2.0", "v1.1.0", "v0.3.0", "v1.0.0"),
-                 file = c("tidysurvey_1.2.0.tar.gz", "tidysurvey_1.1.0.tar.gz",
-                          "plotkit_0.3.0.tar.gz", "shiny-weather.zip"),
-                 downloads = c(312, 188, 85, 14)), "releases")
+write(data.frame(
+  fetched = format(today),
+  repo = c("tidysurvey", "tidysurvey", "plotkit", "shiny-weather"),
+  release = c("v1.2.0", "v1.1.0", "v0.3.0", "v1.0.0"),
+  file = c(
+    "tidysurvey_1.2.0.tar.gz", "tidysurvey_1.1.0.tar.gz",
+    "plotkit_0.3.0.tar.gz", "shiny-weather.zip"
+  ),
+  downloads = c(312, 188, 85, 14)
+), "releases")
 
 runs <- do.call(rbind, lapply(seq_along(days), function(j) {
   rate <- c(tidysurvey = 1.6, plotkit = 0.8, website = 0.6, "shiny-weather" = 0.3) * weekday[j]
   count <- rpois(length(rate), rate)
-  if (!sum(count)) return(NULL)
-  data.frame(repo = rep(names(rate), count),
-             workflow = rep(c("R-CMD-check", "R-CMD-check", "pages build and deployment",
-                              "Deploy app"), count),
-             event = "push",
-             conclusion = sample(c("success", "failure"), sum(count), TRUE, prob = c(0.9, 0.1)),
-             created = sprintf("%sT%02d:%02d:00Z", format(days[j]), sample(7:22, sum(count), TRUE),
-                               sample(0:59, sum(count), TRUE)))
+  if (!sum(count)) {
+    return(NULL)
+  }
+  data.frame(
+    repo = rep(names(rate), count),
+    workflow = rep(c(
+      "R-CMD-check", "R-CMD-check", "pages build and deployment",
+      "Deploy app"
+    ), count),
+    event = "push",
+    conclusion = sample(c("success", "failure"), sum(count), TRUE, prob = c(0.9, 0.1)),
+    created = sprintf(
+      "%sT%02d:%02d:00Z", format(days[j]), sample(7:22, sum(count), TRUE),
+      sample(0:59, sum(count), TRUE)
+    )
+  )
 }))
 # a run on the morning of the collection, which the card leaves out with the rest of that day
-runs <- rbind(runs, data.frame(repo = "tidysurvey", workflow = "R-CMD-check", event = "schedule",
-                               conclusion = "success", created = paste0(format(today), "T03:40:00Z")))
+runs <- rbind(runs, data.frame(
+  repo = "tidysurvey", workflow = "R-CMD-check", event = "schedule",
+  conclusion = "success", created = paste0(format(today), "T03:40:00Z")
+))
 runs <- runs[order(runs$created), ]
 # when each run started and finished: a few seconds after it was made, and minutes later, from a
 # spread that draws no random numbers, so that those after it stay as they were
@@ -75,7 +93,7 @@ all_days <- seq(joined, today, by = "day")
 year <- as.integer(format(all_days, "%Y"))
 weekend <- format(all_days, "%u") %in% c("6", "7")
 active <- runif(length(all_days)) < (0.06 + 0.08 * (year - 2019)) * ifelse(weekend, 0.4, 1)
-runs <- rle(active)                                  # no other streak longer than 20 days
+runs <- rle(active) # no other streak longer than 20 days
 for (i in which(runs$values & runs$lengths > 20)) {
   active[sum(runs$lengths[seq_len(i - 1)]) + 21] <- FALSE
 }
@@ -87,11 +105,15 @@ count <- ifelse(active, 1 + rpois(length(all_days), 1 + 0.6 * (year - 2019)), 0)
 write(data.frame(date = format(all_days), count = count), "contributions")
 
 # the commits among them, per repository and year, a repository of a group among them
-owned <- data.frame(owner = "example-user", repo = repo, private = FALSE,
-                    language = c("R", "R", "R", "TeX", "R", "HTML", "Shell", "Python"),
-                    weight = c(30, 18, 10, 6, 6, 8, 3, 9))
-owned <- rbind(owned, data.frame(owner = "rstats-group", repo = "ggextra", private = FALSE,
-                                 language = "R", weight = 4))
+owned <- data.frame(
+  owner = "example-user", repo = repo, private = FALSE,
+  language = c("R", "R", "R", "TeX", "R", "HTML", "Shell", "Python"),
+  weight = c(30, 18, 10, 6, 6, 8, 3, 9)
+)
+owned <- rbind(owned, data.frame(
+  owner = "rstats-group", repo = "ggextra", private = FALSE,
+  language = "R", weight = 4
+))
 commits <- do.call(rbind, lapply(sort(unique(year)), function(y) {
   n <- as.vector(stats::rmultinom(1, round(0.6 * sum(count[year == y])), owned$weight))
   data.frame(year = y, owned[c("owner", "repo", "private", "language")], commits = n)[n > 0, ]
@@ -111,47 +133,69 @@ totals <- function(df) {
 }
 v <- totals(views)
 k <- totals(clones)
-write(data.frame(fetched = format(today), repo = repo, views = v[, 1], visitors = v[, 2],
-                 clones = k[, 1], cloners = k[, 2]), "traffic")
+write(data.frame(
+  fetched = format(today), repo = repo, views = v[, 1], visitors = v[, 2],
+  clones = k[, 1], cloners = k[, 2]
+), "traffic")
 
 # the sites that sent visitors, and the most viewed pages, in those 14 days
-write(data.frame(fetched = format(today),
-                 repo = c(rep("tidysurvey", 5), rep("plotkit", 3), rep("shiny-weather", 2),
-                          "website", "pyscripts"),
-                 referrer = c("google.com", "github.com", "example-user.r-universe.dev",
-                              "stackoverflow.com", "fosstodon.org", "google.com", "github.com",
-                              "duckduckgo.com", "github.com", "google.com", "google.com",
-                              "github.com"),
-                 count = c(61, 38, 22, 9, 6, 25, 14, 5, 12, 7, 10, 3),
-                 uniques = c(25, 14, 9, 4, 3, 11, 6, 2, 5, 3, 4, 1)), "referrers")
+write(data.frame(
+  fetched = format(today),
+  repo = c(
+    rep("tidysurvey", 5), rep("plotkit", 3), rep("shiny-weather", 2),
+    "website", "pyscripts"
+  ),
+  referrer = c(
+    "google.com", "github.com", "example-user.r-universe.dev",
+    "stackoverflow.com", "fosstodon.org", "google.com", "github.com",
+    "duckduckgo.com", "github.com", "google.com", "google.com",
+    "github.com"
+  ),
+  count = c(61, 38, 22, 9, 6, 25, 14, 5, 12, 7, 10, 3),
+  uniques = c(25, 14, 9, 4, 3, 11, 6, 2, 5, 3, 4, 1)
+), "referrers")
 page <- function(repo, path, title, count, uniques) {
-  data.frame(fetched = format(today), repo = repo,
-             path = paste0("/example-user/", repo, path),
-             title = paste0(title, " · example-user/", repo), count = count, uniques = uniques)
+  data.frame(
+    fetched = format(today), repo = repo,
+    path = paste0("/example-user/", repo, path),
+    title = paste0(title, " · example-user/", repo), count = count, uniques = uniques
+  )
 }
-write(rbind(page("tidysurvey", "", "GitHub", 98, 40),
-            page("tidysurvey", "/issues", "Issues", 24, 8),
-            page("tidysurvey", "/blob/main/README.md", "README.md", 15, 9),
-            page("tidysurvey", "/releases", "Releases", 12, 7),
-            page("plotkit", "", "GitHub", 52, 21),
-            page("plotkit", "/tree/main/R", "R", 9, 4),
-            page("shiny-weather", "", "GitHub", 33, 15),
-            page("website", "", "GitHub", 18, 8),
-            page("workshop-2026", "", "GitHub", 16, 9)), "pages")
+write(rbind(
+  page("tidysurvey", "", "GitHub", 98, 40),
+  page("tidysurvey", "/issues", "Issues", 24, 8),
+  page("tidysurvey", "/blob/main/README.md", "README.md", 15, 9),
+  page("tidysurvey", "/releases", "Releases", 12, 7),
+  page("plotkit", "", "GitHub", 52, 21),
+  page("plotkit", "/tree/main/R", "R", 9, 4),
+  page("shiny-weather", "", "GitHub", 33, 15),
+  page("website", "", "GitHub", 18, 8),
+  page("workshop-2026", "", "GitHub", 16, 9)
+), "pages")
 
 # the bytes of code of each repository in each language, as GitHub counts them
-write(data.frame(repo = c("tidysurvey", "tidysurvey", "plotkit", "shiny-weather", "shiny-weather",
-                          "shiny-weather", "thesis", "thesis", "workshop-2026", "website", "website",
-                          "website", "dotfiles", "dotfiles", "pyscripts"),
-                 language = c("R", "C++", "R", "R", "JavaScript", "CSS", "TeX", "R", "R", "HTML",
-                              "SCSS", "JavaScript", "Shell", "Vim Script", "Python"),
-                 bytes = c(412380, 38212, 161904, 88310, 12455, 4120, 243980, 30544, 55230,
-                           61210, 8344, 5102, 9120, 3080, 42167)), "languages")
+write(data.frame(
+  repo = c(
+    "tidysurvey", "tidysurvey", "plotkit", "shiny-weather", "shiny-weather",
+    "shiny-weather", "thesis", "thesis", "workshop-2026", "website", "website",
+    "website", "dotfiles", "dotfiles", "pyscripts"
+  ),
+  language = c(
+    "R", "C++", "R", "R", "JavaScript", "CSS", "TeX", "R", "R", "HTML",
+    "SCSS", "JavaScript", "Shell", "Vim Script", "Python"
+  ),
+  bytes = c(
+    412380, 38212, 161904, 88310, 12455, 4120, 243980, 30544, 55230,
+    61210, 8344, 5102, 9120, 3080, 42167
+  )
+), "languages")
 
 # the stars of each repository per day, more in the last years
 stars <- c(48, 23, 12, 3, 7, 2, 1, 5)
-created <- as.Date(c("2021-02-10", "2022-06-01", "2023-03-15", "2020-09-01", "2025-11-20",
-                     "2021-05-05", "2019-04-02", "2022-01-12"))
+created <- as.Date(c(
+  "2021-02-10", "2022-06-01", "2023-03-15", "2020-09-01", "2025-11-20",
+  "2021-05-05", "2019-04-02", "2022-01-12"
+))
 write(do.call(rbind, lapply(seq_along(repo), function(j) {
   span <- as.numeric(today - 1 - created[j])
   at <- as.POSIXct(created[j]) + sort(span * stats::rbeta(stars[j], 2, 1)) * 86400
@@ -170,6 +214,8 @@ write(do.call(rbind, lapply(seq_along(years), function(j) {
   commits_y <- sum(commits$commits[commits$year == y])
   repositories <- min(total - commits_y, c(3, 2, 2, 1, 2, 1, 2, 1)[j])
   rest <- as.vector(stats::rmultinom(1, total - commits_y - repositories, c(0.4, 0.3, 0.2, 0.1)))
-  data.frame(year = y, commits = commits_y, issues = rest[2], pull_requests = rest[1],
-             reviews = rest[3], repositories = repositories, private = rest[4])
+  data.frame(
+    year = y, commits = commits_y, issues = rest[2], pull_requests = rest[1],
+    reviews = rest[3], repositories = repositories, private = rest[4]
+  )
 })), "contribution_types")

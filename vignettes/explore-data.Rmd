@@ -9,8 +9,10 @@ vignette: >
 ---
 
 ```{r setup, include = FALSE}
-knitr::opts_chunk$set(collapse = TRUE, comment = "#>", out.width = "100%", fig.width = 7,
-                      fig.height = 3.5)
+knitr::opts_chunk$set(
+  collapse = TRUE, comment = "#>", out.width = "100%", fig.width = 7,
+  fig.height = 3.5
+)
 # the settings of par() in one chunk stay for the charts of the next ones
 knitr::opts_knit$set(global.par = TRUE)
 ```
@@ -84,8 +86,10 @@ the longest name:
 top <- head(repos, 10)
 par(las = 1, bty = "n", fg = "#c2c2c2", col.axis = "#666666")
 par(mar = c(2.5, max(nchar(top$repo)) / 2 + 1, 2, 1))
-barplot(rev(top$stars), names.arg = rev(top$repo), horiz = TRUE, space = 0.5,
-        col = "#257de0", border = NA, main = "Stars per repository")
+barplot(rev(top$stars),
+  names.arg = rev(top$repo), horiz = TRUE, space = 0.5,
+  col = "#257de0", border = NA, main = "Stars per repository"
+)
 ```
 
 ## Page views and clones
@@ -101,8 +105,10 @@ head(views)
 
 ```{r views-chart, fig.alt = "Columns of the page views of example-user per day, from 3 November to 2 December 2026: between 9 and 82 a day, half of the days between 24 and 43, and the most on 20 November."}
 par(mar = c(2.5, 3, 2, 1))
-barplot(views$count, names.arg = format(as.Date(views$date), "%d %b"),
-        col = "#257de0", border = NA, main = "Page views per day")
+barplot(views$count,
+  names.arg = format(as.Date(views$date), "%d %b"),
+  col = "#257de0", border = NA, main = "Page views per day"
+)
 ```
 
 Their sum per repository:
@@ -135,8 +141,10 @@ sites
 ```{r referrers-chart, fig.height = 2.8, fig.alt = "Bars of the page views that each site sent in the last 14 days: google.com 103, github.com 67, example-user.r-universe.dev 22, stackoverflow.com 9, fosstodon.org 6 and duckduckgo.com 5."}
 top <- head(sites, 10)
 par(mar = c(2.5, max(nchar(top$referrer)) / 2 + 1, 2, 1))
-barplot(rev(top$count), names.arg = rev(top$referrer), horiz = TRUE, space = 0.5,
-        col = "#257de0", border = NA, main = "Page views per referring site")
+barplot(rev(top$count),
+  names.arg = rev(top$referrer), horiz = TRUE, space = 0.5,
+  col = "#257de0", border = NA, main = "Page views per referring site"
+)
 ```
 
 `pages` has the most viewed pages of each repository in the same way:
@@ -172,8 +180,10 @@ per_weekday
 ```
 
 ```{r weekday-chart, fig.alt = "Columns of the contributions of example-user per day of the week since 2019: 658 to 728 on each weekday, and 309 on Saturdays and 319 on Sundays."}
-barplot(per_weekday, space = 1, col = "#257de0", border = NA,
-        main = "Contributions per day of the week")
+barplot(per_weekday,
+  space = 1, col = "#257de0", border = NA,
+  main = "Contributions per day of the week"
+)
 ```
 
 `contribution_types` splits each year by type. `private` counts the contributions to private
@@ -198,8 +208,10 @@ code
 ```{r languages-chart, fig.height = 3.6, fig.alt = "Bars of the code of example-user per language, in kilobytes: R 748, TeX 244, HTML 61, Python 42, C++ 38, JavaScript 18, Shell 9, SCSS 8, CSS 4 and Vim Script 3."}
 top <- head(code, 10)
 par(mar = c(2.5, max(nchar(top$language)) / 2 + 1, 2, 1))
-barplot(rev(top$kilobytes), names.arg = rev(top$language), horiz = TRUE, space = 0.5,
-        col = "#257de0", border = NA, main = "Code per language, in kilobytes")
+barplot(rev(top$kilobytes),
+  names.arg = rev(top$language), horiz = TRUE, space = 0.5,
+  col = "#257de0", border = NA, main = "Code per language, in kilobytes"
+)
 ```
 
 `commits` has the commits of the user in each repository each year, in repositories of anyone:
@@ -219,8 +231,10 @@ together:
 ```{r stars-time, fig.alt = "A line of the number of stars of example-user over time, from the first star in September 2020 to 38 at the end of 2024, 66 at the end of 2025 and 101 at the end of November 2026."}
 per_day <- aggregate(count ~ date, data = stats$stars, FUN = sum)
 par(mar = c(2.5, 3.5, 2, 1))
-plot(as.Date(per_day$date), cumsum(per_day$count), type = "s", lwd = 2, col = "#257de0",
-     xlab = "", ylab = "", main = "Stars over time")
+plot(as.Date(per_day$date), cumsum(per_day$count),
+  type = "s", lwd = 2, col = "#257de0",
+  xlab = "", ylab = "", main = "Stars over time"
+)
 ```
 
 ## GitHub Actions runs

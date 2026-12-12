@@ -21,8 +21,10 @@ The heading of each card, its charts when \code{panels} does not choose them, it
 figures, the days its numbers cover, and the note under its charts.
 }
 \examples{
-spec <- rghcard:::card_spec(kind = "activity",
-                            d = rghcard:::card_data(stats = get_example_stats(), days = 30))
+spec <- rghcard:::card_spec(
+  kind = "activity",
+  d = rghcard:::card_data(stats = get_example_stats(), days = 30)
+)
 spec[c("heading", "panels", "range", "note")]
 }
 \keyword{internal}

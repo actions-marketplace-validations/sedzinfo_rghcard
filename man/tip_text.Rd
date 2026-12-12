@@ -26,7 +26,9 @@ code".
 \examples{
 rghcard:::tip_text(label = "3 Dec 2026", value = 45, unit = c("page view", "page views"))
 rghcard:::tip_text(label = "rwf", value = 1, unit = c("star", "stars"))
-rghcard:::tip_text(label = "rwf", value = 1258291, unit = c("of code", "of code"),
-                   fmt = rghcard:::fmt_bytes)
+rghcard:::tip_text(
+  label = "rwf", value = 1258291, unit = c("of code", "of code"),
+  fmt = rghcard:::fmt_bytes
+)
 }
 \keyword{internal}

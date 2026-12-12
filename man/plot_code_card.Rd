@@ -60,8 +60,10 @@ can take the place of one.
 \examples{
 stats <- get_example_stats()
 view_card(card = plot_code_card(stats = stats, file = NULL), where = "plots")
-card <- plot_code_card(stats = stats, file = NULL, theme = "light",
-                       panels = c("code_languages", "top_forked", "top_watched"))
+card <- plot_code_card(
+  stats = stats, file = NULL, theme = "light",
+  panels = c("code_languages", "top_forked", "top_watched")
+)
 view_card(card = card, where = "plots")
 
 \dontrun{

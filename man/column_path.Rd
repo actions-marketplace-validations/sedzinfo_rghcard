@@ -23,7 +23,9 @@ A column with a rounded top of 4 pixels, or less in a thin or short column, and 
 square foot, with its tooltip.
 }
 \examples{
-rghcard:::column_path(x = 40, y = 300, w = 12, h = 120, fill = "#338ced",
-                      tip = "3 Dec 2026: 45 page views")
+rghcard:::column_path(
+  x = 40, y = 300, w = 12, h = 120, fill = "#338ced",
+  tip = "3 Dec 2026: 45 page views"
+)
 }
 \keyword{internal}

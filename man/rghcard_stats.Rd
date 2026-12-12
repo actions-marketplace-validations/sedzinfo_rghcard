@@ -241,10 +241,10 @@ collection.\tabular{lll}{
 
 \examples{
 stats <- get_example_stats()
-stats                     # a summary
-names(stats)              # the 14 tables
-head(stats$views)         # one of them
-attr(stats, "updated")    # the day of the last collection
+stats # a summary
+names(stats) # the 14 tables
+head(stats$views) # one of them
+attr(stats, "updated") # the day of the last collection
 
 # the page views of all the repositories per day, the days as dates
 views <- aggregate(count ~ date, data = stats$views, FUN = sum)

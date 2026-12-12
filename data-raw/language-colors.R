@@ -6,8 +6,10 @@
 # in gray.
 release <- "v9.8.1"
 yml <- tempfile(fileext = ".yml")
-utils::download.file(paste0("https://raw.githubusercontent.com/github-linguist/linguist/", release,
-                            "/lib/linguist/languages.yml"), yml, quiet = TRUE)
+utils::download.file(paste0(
+  "https://raw.githubusercontent.com/github-linguist/linguist/", release,
+  "/lib/linguist/languages.yml"
+), yml, quiet = TRUE)
 languages <- yaml::read_yaml(yml)
 color <- vapply(languages, function(l) if (is.character(l$color)) l$color else NA_character_, "")
 colors <- data.frame(language = names(color), color = toupper(unname(color)))

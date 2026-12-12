@@ -21,7 +21,7 @@ first chunk, \code{IHDR}.
 \dontrun{
 # a card saved as a PNG file
 file <- plot_stats_card(stats = get_example_stats(), file = "rghcard-stats.png")
-rghcard:::png_width(file = file)   # twice the width of the card
+rghcard:::png_width(file = file) # twice the width of the card
 view_card(card = file, where = "plots")
 }
 }

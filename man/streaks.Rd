@@ -22,8 +22,10 @@ contribution yet, since the day is not over. Of two equally long streaks, the lo
 more recent.
 }
 \examples{
-contrib <- data.frame(date = c("2026-11-28", "2026-11-29", "2026-12-01", "2026-12-02"),
-                      count = c(3, 1, 2, 5))
+contrib <- data.frame(
+  date = c("2026-11-28", "2026-11-29", "2026-12-01", "2026-12-02"),
+  count = c(3, 1, 2, 5)
+)
 str(rghcard:::streaks(contrib = contrib, today = as.Date("2026-12-03")))
 }
 \keyword{internal}

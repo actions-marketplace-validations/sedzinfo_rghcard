@@ -25,7 +25,9 @@ the first by name. Groups that are \code{NA}, or whose total is 0 or less, are l
 }
 \examples{
 rghcard:::group_top(group = c("R", "Python", "R", NA, "Shell"), value = c(1, 1, 1, 1, 1), n = 2)
-rghcard:::group_top(group = c("R", "Python", "R", "Shell", "TeX"), value = c(1, 1, 1, 1, 1),
-                    n = 2, other = TRUE)
+rghcard:::group_top(
+  group = c("R", "Python", "R", "Shell", "TeX"), value = c(1, 1, 1, 1, 1),
+  n = 2, other = TRUE
+)
 }
 \keyword{internal}
