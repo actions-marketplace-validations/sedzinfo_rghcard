@@ -22,8 +22,10 @@ repository was created: the time its Sunday begins, in UTC, and the stars of eac
 from Sunday to Saturday. This turns the days with stars into rows of the history.
 }
 \examples{
-weeks <- list(list(week = 1736035200, total = 1, days = list(0, 0, 0, 0, 1, 0, 0)),
-              list(week = 1735430400, total = 0, days = list(0, 0, 0, 0, 0, 0, 0)))
+weeks <- list(
+  list(week = 1736035200, total = 1, days = list(0, 0, 0, 0, 1, 0, 0)),
+  list(week = 1735430400, total = 0, days = list(0, 0, 0, 0, 0, 0, 0))
+)
 rghcard:::split_star_weeks(weeks = weeks, repo = "rwf")
 }
 \keyword{internal}

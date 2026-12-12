@@ -19,9 +19,13 @@ as the table has them since: GitHub now gives the time of each star only to the 
 repository, and not to every token of theirs, but the stars of each day to anyone.
 }
 \examples{
-old <- data.frame(repo = c("rwf", "snp", "snp"),
-                  starred = c("2025-01-10T02:38:04Z", "2020-01-02T11:25:23Z",
-                              "2020-01-02T19:40:00Z"))
+old <- data.frame(
+  repo = c("rwf", "snp", "snp"),
+  starred = c(
+    "2025-01-10T02:38:04Z", "2020-01-02T11:25:23Z",
+    "2020-01-02T19:40:00Z"
+  )
+)
 rghcard:::count_stars_per_day(df = old)
 }
 \keyword{internal}

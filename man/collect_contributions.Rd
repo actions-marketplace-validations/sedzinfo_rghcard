@@ -31,9 +31,11 @@ year, one year per query. The API answers any token but none without one.
 }
 \examples{
 \dontrun{
-contrib <- rghcard:::collect_contributions(user = "octocat", token = NULL,
-                                           include_private = FALSE, include_forks = FALSE,
-                                           today = Sys.Date())
+contrib <- rghcard:::collect_contributions(
+  user = "octocat", token = NULL,
+  include_private = FALSE, include_forks = FALSE,
+  today = Sys.Date()
+)
 tail(contrib$contributions)
 }
 }

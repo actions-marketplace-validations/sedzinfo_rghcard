@@ -60,8 +60,10 @@ repositories together.
 \examples{
 stats <- get_example_stats()
 view_card(card = plot_actions_card(stats = stats, file = NULL), where = "plots")
-card <- plot_actions_card(stats = stats, file = NULL, theme = "light", days = 14,
-                          panels = c("actions", "top_failed", "run_time"))
+card <- plot_actions_card(
+  stats = stats, file = NULL, theme = "light", days = 14,
+  panels = c("actions", "top_failed", "run_time")
+)
 view_card(card = card, where = "plots")
 
 \dontrun{

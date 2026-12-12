@@ -47,12 +47,16 @@
 #'
 #' \dontrun{
 #' # the workflow saved into your profile repository
-#' use_rghcard_action(path = "path/to/your/profile/repository", themes = "dark",
-#'                    cards = c("contributions", "stats"))
+#' use_rghcard_action(
+#'   path = "path/to/your/profile/repository", themes = "dark",
+#'   cards = c("contributions", "stats")
+#' )
 #' }
 use_rghcard_action <- function(path = ".", themes = c("dark", "light"),
-                               cards = c("contributions", "stats", "activity", "visitors",
-                                         "actions", "code"),
+                               cards = c(
+                                 "contributions", "stats", "activity", "visitors",
+                                 "actions", "code"
+                               ),
                                format = "svg", schedule = "17 5 * * 1", overwrite = FALSE) {
   themes <- unique(match.arg(themes, several.ok = TRUE))
   cards <- unique(match.arg(cards, several.ok = TRUE))
@@ -65,22 +69,27 @@ use_rghcard_action <- function(path = ".", themes = c("dark", "light"),
   # SVG: the schedule and the themes replace those, and the cards and the format are added below
   # the themes when they are others
   workflow <- readLines(system.file("workflow", "rghcard.yml", package = "rghcard", mustWork = TRUE),
-                        encoding = "UTF-8")
+    encoding = "UTF-8"
+  )
   workflow <- sub('cron: "[^"]*"', sprintf('cron: "%s"', schedule), workflow)
   at <- grep("^ +themes: dark light$", workflow)
   indent <- sub("themes: dark light", "", workflow[at], fixed = TRUE)
-  inputs <- c(paste("themes:", paste(themes, collapse = " ")),
-              if (length(cards) < 6) paste("cards:", paste(cards, collapse = " ")),
-              if (!identical(format, "svg")) paste("format:", paste(format, collapse = " ")))
+  inputs <- c(
+    paste("themes:", paste(themes, collapse = " ")),
+    if (length(cards) < 6) paste("cards:", paste(cards, collapse = " ")),
+    if (!identical(format, "svg")) paste("format:", paste(format, collapse = " "))
+  )
   workflow <- c(workflow[seq_len(at - 1)], paste0(indent, inputs), workflow[-seq_len(at)])
   dir.create(dirname(file), recursive = TRUE, showWarnings = FALSE)
   writeLines(workflow, file, useBytes = TRUE)
   # GitHub's form for a fine-grained token, filled in by the link: the name, the one permission
   # the token needs and no expiration, which would otherwise be 30 days. The repositories are
   # chosen on the form, which the link cannot fill in
-  token_url <- paste0("https://github.com/settings/personal-access-tokens/new?name=rghcard",
-                      "&description=Reads+the+traffic+of+my+repositories+for+the+rghcard+cards",
-                      "&expires_in=none&administration=read")
+  token_url <- paste0(
+    "https://github.com/settings/personal-access-tokens/new?name=rghcard",
+    "&description=Reads+the+traffic+of+my+repositories+for+the+rghcard+cards",
+    "&expires_in=none&administration=read"
+  )
   message(
     "Wrote ", file, ". Next:\n",
     "1. Create a token with this link, which fills in GitHub's form: the name rghcard, the\n",
@@ -122,28 +131,36 @@ use_rghcard_action <- function(path = ".", themes = c("dark", "light"),
 #' cat(generate_card_snippet(cards = c("contributions", "stats")))
 #' cat(generate_card_snippet(themes = "dark", cards = "activity", format = "png"))
 generate_card_snippet <- function(themes = c("dark", "light"),
-                                  cards = c("contributions", "stats", "activity", "visitors",
-                                            "actions", "code"),
+                                  cards = c(
+                                    "contributions", "stats", "activity", "visitors",
+                                    "actions", "code"
+                                  ),
                                   format = "svg") {
   themes <- unique(match.arg(themes, several.ok = TRUE))
   cards <- unique(match.arg(cards, several.ok = TRUE))
   format <- unique(match.arg(format, c("svg", "png"), several.ok = TRUE))
   # the alternative text of each card, which screen readers read for it
-  alt <- c(contributions = "GitHub contributions", stats = "GitHub statistics",
-           activity = "GitHub activity", visitors = "GitHub visitors",
-           actions = "GitHub Actions", code = "GitHub code")
+  alt <- c(
+    contributions = "GitHub contributions", stats = "GitHub statistics",
+    activity = "GitHub activity", visitors = "GitHub visitors",
+    actions = "GitHub Actions", code = "GitHub code"
+  )
   ext <- if ("svg" %in% format) "svg" else "png"
   code <- vapply(cards, function(card) {
     if (length(themes) == 1) {
-      return(sprintf('<img alt="%s" src="rghcard-%s-%s.%s" width="100%%"/>\n', alt[[card]], card,
-                     themes, ext))
+      return(sprintf(
+        '<img alt="%s" src="rghcard-%s-%s.%s" width="100%%"/>\n', alt[[card]], card,
+        themes, ext
+      ))
     }
-    paste0('<picture>\n',
-           '  <source media="(prefers-color-scheme: dark)" srcset="rghcard-', card, '-dark.', ext,
-           '"/>\n',
-           '  <img alt="', alt[[card]], '" src="rghcard-', card, '-light.', ext,
-           '" width="100%"/>\n',
-           '</picture>\n')
+    paste0(
+      "<picture>\n",
+      '  <source media="(prefers-color-scheme: dark)" srcset="rghcard-', card, "-dark.", ext,
+      '"/>\n',
+      '  <img alt="', alt[[card]], '" src="rghcard-', card, "-light.", ext,
+      '" width="100%"/>\n',
+      "</picture>\n"
+    )
   }, "")
   paste(code, collapse = "")
 }

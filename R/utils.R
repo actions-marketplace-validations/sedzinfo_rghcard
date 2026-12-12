@@ -47,8 +47,10 @@ token_given <- function(token) {
 #' @keywords internal
 #' @examples
 #' \dontrun{
-#' rghcard:::gh_get(endpoint = "/repos/{owner}/{repo}/traffic/views", owner = "octocat",
-#'                  repo = "Hello-World")
+#' rghcard:::gh_get(
+#'   endpoint = "/repos/{owner}/{repo}/traffic/views", owner = "octocat",
+#'   repo = "Hello-World"
+#' )
 #' }
 gh_get <- function(endpoint, ..., token = NULL) {
   tryCatch(gh_api(endpoint, ..., token = token), error = function(e) NULL)
@@ -64,13 +66,16 @@ gh_get <- function(endpoint, ..., token = NULL) {
 #' @keywords internal
 #' @examples
 #' \dontrun{
-#' releases <- rghcard:::gh_all(endpoint = "/repos/{owner}/{repo}/releases", owner = "r-lib",
-#'                              repo = "gh")
+#' releases <- rghcard:::gh_all(
+#'   endpoint = "/repos/{owner}/{repo}/releases", owner = "r-lib",
+#'   repo = "gh"
+#' )
 #' length(releases)
 #' }
 gh_all <- function(endpoint, ..., token = NULL) {
   tryCatch(gh_api(endpoint, ..., per_page = 100, .limit = Inf, .progress = FALSE, token = token),
-           error = function(e) NULL)
+    error = function(e) NULL
+  )
 }
 ##########################################################################################
 # FIELDS OF API RECORDS
@@ -84,19 +89,23 @@ gh_all <- function(endpoint, ..., token = NULL) {
 #' @return A vector with one element per record.
 #' @keywords internal
 #' @examples
-#' repos <- list(list(name = "rwf", stargazers_count = 12, fork = FALSE),
-#'               list(name = "snp", stargazers_count = 3))
+#' repos <- list(
+#'   list(name = "rwf", stargazers_count = 12, fork = FALSE),
+#'   list(name = "snp", stargazers_count = 3)
+#' )
 #' rghcard:::chr(x = repos, name = "name")
 #' rghcard:::num(x = repos, name = "stargazers_count")
 #' rghcard:::lgl(x = repos, name = "fork")
 chr <- function(x, name) {
   vapply(x, function(i) if (is.null(i[[name]])) NA_character_ else as.character(i[[name]]), "",
-         USE.NAMES = FALSE)
+    USE.NAMES = FALSE
+  )
 }
 #' @rdname chr
 num <- function(x, name) {
   vapply(x, function(i) if (is.null(i[[name]])) NA_real_ else as.numeric(i[[name]]), 0,
-         USE.NAMES = FALSE)
+    USE.NAMES = FALSE
+  )
 }
 #' @rdname chr
 lgl <- function(x, name) vapply(x, function(i) isTRUE(i[[name]]), TRUE, USE.NAMES = FALSE)
@@ -118,44 +127,62 @@ or_na <- function(x) if (length(x) == 1 && !is.null(x)) as.numeric(x) else NA_re
 #' order, with their types.
 #' @noRd
 history_tables <- list(
-  repos = c(date = "character", repo = "character", private = "logical", fork = "logical",
-            archived = "logical", stars = "numeric", forks = "numeric", watchers = "numeric",
-            open_issues = "numeric", size_mb = "numeric", language = "character",
-            last_push = "character"),
+  repos = c(
+    date = "character", repo = "character", private = "logical", fork = "logical",
+    archived = "logical", stars = "numeric", forks = "numeric", watchers = "numeric",
+    open_issues = "numeric", size_mb = "numeric", language = "character",
+    last_push = "character"
+  ),
   views = c(repo = "character", date = "character", count = "numeric", uniques = "numeric"),
   clones = c(repo = "character", date = "character", count = "numeric", uniques = "numeric"),
-  traffic = c(fetched = "character", repo = "character", views = "numeric", visitors = "numeric",
-              clones = "numeric", cloners = "numeric"),
-  referrers = c(fetched = "character", repo = "character", referrer = "character",
-                count = "numeric", uniques = "numeric"),
-  pages = c(fetched = "character", repo = "character", path = "character", title = "character",
-            count = "numeric", uniques = "numeric"),
-  releases = c(fetched = "character", repo = "character", release = "character",
-               file = "character", downloads = "numeric"),
-  actions = c(id = "character", repo = "character", workflow = "character", event = "character",
-              conclusion = "character", created = "character", started = "character",
-              finished = "character"),
+  traffic = c(
+    fetched = "character", repo = "character", views = "numeric", visitors = "numeric",
+    clones = "numeric", cloners = "numeric"
+  ),
+  referrers = c(
+    fetched = "character", repo = "character", referrer = "character",
+    count = "numeric", uniques = "numeric"
+  ),
+  pages = c(
+    fetched = "character", repo = "character", path = "character", title = "character",
+    count = "numeric", uniques = "numeric"
+  ),
+  releases = c(
+    fetched = "character", repo = "character", release = "character",
+    file = "character", downloads = "numeric"
+  ),
+  actions = c(
+    id = "character", repo = "character", workflow = "character", event = "character",
+    conclusion = "character", created = "character", started = "character",
+    finished = "character"
+  ),
   languages = c(repo = "character", language = "character", bytes = "numeric"),
   stars = c(repo = "character", date = "character", count = "numeric"),
   profile = c(date = "character", followers = "numeric", following = "numeric"),
   contributions = c(date = "character", count = "numeric"),
-  commits = c(year = "character", owner = "character", repo = "character", private = "logical",
-              language = "character", commits = "numeric"),
-  contribution_types = c(year = "character", commits = "numeric", issues = "numeric",
-                         pull_requests = "numeric", reviews = "numeric",
-                         repositories = "numeric", private = "numeric")
+  commits = c(
+    year = "character", owner = "character", repo = "character", private = "logical",
+    language = "character", commits = "numeric"
+  ),
+  contribution_types = c(
+    year = "character", commits = "numeric", issues = "numeric",
+    pull_requests = "numeric", reviews = "numeric",
+    repositories = "numeric", private = "numeric"
+  )
 )
 #' @title The columns that identify a row of each table of the history
 #' @description A new row with the key of an older row replaces it, in [merge_history()].
 #' @noRd
-history_keys <- list(repos = c("date", "repo"), views = c("repo", "date"),
-                     clones = c("repo", "date"), traffic = c("fetched", "repo"),
-                     referrers = c("fetched", "repo", "referrer"),
-                     pages = c("fetched", "repo", "path"),
-                     releases = c("fetched", "repo", "release", "file"), actions = "id",
-                     languages = c("repo", "language"), stars = c("repo", "date"),
-                     profile = "date", contributions = "date",
-                     commits = c("year", "owner", "repo"), contribution_types = "year")
+history_keys <- list(
+  repos = c("date", "repo"), views = c("repo", "date"),
+  clones = c("repo", "date"), traffic = c("fetched", "repo"),
+  referrers = c("fetched", "repo", "referrer"),
+  pages = c("fetched", "repo", "path"),
+  releases = c("fetched", "repo", "release", "file"), actions = "id",
+  languages = c("repo", "language"), stars = c("repo", "date"),
+  profile = "date", contributions = "date",
+  commits = c("year", "owner", "repo"), contribution_types = "year"
+)
 #' @title The tables that each collection reads whole
 #' @description [collect_stats()] replaces these tables, instead of adding to them.
 #' @noRd
@@ -186,14 +213,19 @@ empty_table <- function(name) {
 #' @return The data frame, with the columns of the table and without row names.
 #' @keywords internal
 #' @examples
-#' rghcard:::set_types(df = data.frame(date = "2026-12-01", repo = "rwf", count = "45"),
-#'                     name = "views")
+#' rghcard:::set_types(
+#'   df = data.frame(date = "2026-12-01", repo = "rwf", count = "45"),
+#'   name = "views"
+#' )
 set_types <- function(df, name) {
   types <- history_tables[[name]]
   for (col in names(types)) {
     value <- if (col %in% names(df)) df[[col]] else rep(NA, nrow(df))
-    df[[col]] <- switch(types[[col]], character = as.character(value),
-                        numeric = as.numeric(value), logical = as.logical(value))
+    df[[col]] <- switch(types[[col]],
+      character = as.character(value),
+      numeric = as.numeric(value),
+      logical = as.logical(value)
+    )
   }
   df <- df[names(types)]
   rownames(df) <- NULL
@@ -211,10 +243,14 @@ set_types <- function(df, name) {
 #' @return The table, a data frame.
 #' @keywords internal
 #' @examples
-#' old <- data.frame(repo = "rwf", date = c("2026-12-01", "2026-12-02"), count = c(45, 10),
-#'                   uniques = c(9, 3))
-#' new <- data.frame(repo = "rwf", date = c("2026-12-02", "2026-12-03"), count = c(38, 7),
-#'                   uniques = c(8, 2))
+#' old <- data.frame(
+#'   repo = "rwf", date = c("2026-12-01", "2026-12-02"), count = c(45, 10),
+#'   uniques = c(9, 3)
+#' )
+#' new <- data.frame(
+#'   repo = "rwf", date = c("2026-12-02", "2026-12-03"), count = c(38, 7),
+#'   uniques = c(8, 2)
+#' )
 #' rghcard:::merge_history(old = old, new = new, name = "views")
 merge_history <- function(old, new, name) {
   key <- history_keys[[name]]
@@ -240,7 +276,9 @@ merge_history <- function(old, new, name) {
 #' head(rghcard:::read_table(dir = dir, name = "views"))
 read_table <- function(dir, name) {
   path <- file.path(dir, paste0(name, ".csv"))
-  if (!file.exists(path)) return(empty_table(name))
+  if (!file.exists(path)) {
+    return(empty_table(name))
+  }
   df <- utils::read.csv(path, colClasses = "character", check.names = FALSE)
   if (name == "stars" && "starred" %in% names(df)) df <- count_stars_per_day(df)
   set_types(df, name)
@@ -257,14 +295,22 @@ read_table <- function(dir, name) {
 #' @return A data frame of `repo`, `date` and `count`, one row per repository and day with stars.
 #' @keywords internal
 #' @examples
-#' old <- data.frame(repo = c("rwf", "snp", "snp"),
-#'                   starred = c("2025-01-10T02:38:04Z", "2020-01-02T11:25:23Z",
-#'                               "2020-01-02T19:40:00Z"))
+#' old <- data.frame(
+#'   repo = c("rwf", "snp", "snp"),
+#'   starred = c(
+#'     "2025-01-10T02:38:04Z", "2020-01-02T11:25:23Z",
+#'     "2020-01-02T19:40:00Z"
+#'   )
+#' )
 #' rghcard:::count_stars_per_day(df = old)
 count_stars_per_day <- function(df) {
-  if (!nrow(df)) return(empty_table("stars"))
-  counted <- stats::aggregate(list(count = rep(1, nrow(df))),
-                              list(repo = df$repo, date = substr(df$starred, 1, 10)), sum)
+  if (!nrow(df)) {
+    return(empty_table("stars"))
+  }
+  counted <- stats::aggregate(
+    list(count = rep(1, nrow(df))),
+    list(repo = df$repo, date = substr(df$starred, 1, 10)), sum
+  )
   counted[order(counted$repo, counted$date), , drop = FALSE]
 }
 ##########################################################################################
@@ -282,13 +328,17 @@ count_stars_per_day <- function(df) {
 #' \dontrun{
 #' # the table saved as rghcard-data/views.csv
 #' dir.create("rghcard-data", showWarnings = FALSE)
-#' rghcard:::write_table(df = rghcard:::empty_table(name = "views"), dir = "rghcard-data",
-#'                       name = "views")
+#' rghcard:::write_table(
+#'   df = rghcard:::empty_table(name = "views"), dir = "rghcard-data",
+#'   name = "views"
+#' )
 #' readLines(file.path("rghcard-data", "views.csv"))
 #' }
 write_table <- function(df, dir, name) {
-  utils::write.csv(df, file.path(dir, paste0(name, ".csv")), row.names = FALSE,
-                   fileEncoding = "UTF-8")
+  utils::write.csv(df, file.path(dir, paste0(name, ".csv")),
+    row.names = FALSE,
+    fileEncoding = "UTF-8"
+  )
 }
 ##########################################################################################
 # BIND ROWS
@@ -321,12 +371,16 @@ bind <- function(x) {
 #' rghcard:::fmt_compact(x = c(7, 999, 1284, 12900, 456000, 999960, 4.2e6, NA))
 fmt_compact <- function(x) {
   vapply(x, function(v) {
-    if (is.na(v)) return("\u2013")
-    if (abs(v) < 1000) return(formatC(round(v), format = "d", big.mark = ","))
+    if (is.na(v)) {
+      return("\u2013")
+    }
+    if (abs(v) < 1000) {
+      return(formatC(round(v), format = "d", big.mark = ","))
+    }
     units <- c(K = 1e3, M = 1e6, B = 1e9)
     unit <- if (abs(v) < 1e6) "K" else if (abs(v) < 1e9) "M" else "B"
     digits <- if (abs(v / units[[unit]]) < 100) 1 else 0
-    if (unit != "B" && round(abs(v / units[[unit]]), digits) >= 1000) {   # 999,960 is 1M, not 1000K
+    if (unit != "B" && round(abs(v / units[[unit]]), digits) >= 1000) { # 999,960 is 1M, not 1000K
       unit <- if (unit == "K") "M" else "B"
       digits <- 1
     }
@@ -346,11 +400,13 @@ fmt_compact <- function(x) {
 #' rghcard:::fmt_bytes(x = c(512, 3500, 13.5e6, 4.6e8, NA))
 fmt_bytes <- function(x) {
   vapply(x, function(v) {
-    if (is.na(v)) return("\u2013")
+    if (is.na(v)) {
+      return("\u2013")
+    }
     units <- c("B", "KB", "MB", "GB", "TB")
     i <- max(1, min(length(units), floor(log(max(abs(v), 1), 1024)) + 1))
     value <- v / 1024^(i - 1)
-    if (round(value, if (value < 100) 1 else 0) >= 1024 && i < length(units)) {   # 1,023.96 KB is 1 MB
+    if (round(value, if (value < 100) 1 else 0) >= 1024 && i < length(units)) { # 1,023.96 KB is 1 MB
       i <- i + 1
       value <- v / 1024^(i - 1)
     }
@@ -371,10 +427,16 @@ fmt_bytes <- function(x) {
 #' rghcard:::fmt_duration(minutes = c(0.4, 45, 90, 18720, NA))
 fmt_duration <- function(minutes) {
   vapply(minutes, function(m) {
-    if (is.na(m)) return("\u2013")
-    if (round(m) < 60) return(paste(round(m), "min"))
+    if (is.na(m)) {
+      return("\u2013")
+    }
+    if (round(m) < 60) {
+      return(paste(round(m), "min"))
+    }
     hours <- m / 60
-    if (round(hours, 1) < 100) return(paste(sub("\\.0$", "", sprintf("%.1f", hours)), "h"))
+    if (round(hours, 1) < 100) {
+      return(paste(sub("\\.0$", "", sprintf("%.1f", hours)), "h"))
+    }
     paste(fmt_compact(hours), "h")
   }, "", USE.NAMES = FALSE)
 }
@@ -430,7 +492,9 @@ fmt_month <- function(d) paste(month.abb[as.integer(format(d, "%m"))], format(d,
 #' rghcard:::fmt_range(from = as.Date("2025-12-20"), to = as.Date("2026-01-05"))
 #' rghcard:::fmt_range(from = as.Date("2026-12-03"), to = as.Date("2026-12-03"))
 fmt_range <- function(from, to) {
-  if (from == to) return(paste(fmt_day(to), format(to, "%Y")))
+  if (from == to) {
+    return(paste(fmt_day(to), format(to, "%Y")))
+  }
   if (format(from, "%Y") == format(to, "%Y")) {
     return(paste0(fmt_day(from), " \u2013 ", fmt_day(to), " ", format(to, "%Y")))
   }
@@ -480,7 +544,9 @@ text_width <- function(x, size) nchar(x) * size * 0.6
 #' rghcard:::fit_text(x = c("rwf", "a-repository-with-a-long-name"), size = 12, width = 120)
 fit_text <- function(x, size, width) {
   vapply(x, function(s) {
-    if (text_width(s, size) <= width) return(s)
+    if (text_width(s, size) <= width) {
+      return(s)
+    }
     paste0(substr(s, 1, max(1, floor(width / (size * 0.6)) - 1)), "\u2026")
   }, "", USE.NAMES = FALSE)
 }

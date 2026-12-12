@@ -20,9 +20,13 @@ either end with the traffic of at most half as many repositories as the day next
 out, rather than drawn as a quiet day.
 }
 \examples{
-rows <- data.frame(repo = c("rwf", "snp", "rwf", "snp", "snp"),
-                   date = c("2026-12-01", "2026-12-01", "2026-12-02", "2026-12-02",
-                            "2026-12-03"))
+rows <- data.frame(
+  repo = c("rwf", "snp", "rwf", "snp", "snp"),
+  date = c(
+    "2026-12-01", "2026-12-01", "2026-12-02", "2026-12-02",
+    "2026-12-03"
+  )
+)
 # 3 December has the traffic of one repository of two, and is left out
 rghcard:::traffic_range(rows = rows)
 }

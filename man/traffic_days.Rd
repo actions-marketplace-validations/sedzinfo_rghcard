@@ -20,8 +20,10 @@ Turns the days of an answer of GitHub's traffic API, of page views or clones, in
 rows of the history.
 }
 \examples{
-days <- list(list(timestamp = "2026-12-01T00:00:00Z", count = 45, uniques = 9),
-             list(timestamp = "2026-12-02T00:00:00Z", count = 10, uniques = 3))
+days <- list(
+  list(timestamp = "2026-12-01T00:00:00Z", count = 45, uniques = 9),
+  list(timestamp = "2026-12-02T00:00:00Z", count = 10, uniques = 3)
+)
 rghcard:::traffic_days(days = days, repo = "rwf")
 }
 \keyword{internal}

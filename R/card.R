@@ -45,8 +45,10 @@
 #' @examples
 #' stats <- get_example_stats()
 #' view_card(card = plot_stats_card(stats = stats, file = NULL), where = "plots")
-#' card <- plot_stats_card(stats = stats, file = NULL, theme = "light",
-#'                         panels = c("views", "top_starred", "languages"))
+#' card <- plot_stats_card(
+#'   stats = stats, file = NULL, theme = "light",
+#'   panels = c("views", "top_starred", "languages")
+#' )
 #' view_card(card = card, where = "plots")
 #'
 #' \dontrun{
@@ -234,8 +236,10 @@ plot_visitors_card <- function(stats = "rghcard-data", file = "rghcard-visitors.
 #' @examples
 #' stats <- get_example_stats()
 #' view_card(card = plot_actions_card(stats = stats, file = NULL), where = "plots")
-#' card <- plot_actions_card(stats = stats, file = NULL, theme = "light", days = 14,
-#'                           panels = c("actions", "top_failed", "run_time"))
+#' card <- plot_actions_card(
+#'   stats = stats, file = NULL, theme = "light", days = 14,
+#'   panels = c("actions", "top_failed", "run_time")
+#' )
 #' view_card(card = card, where = "plots")
 #'
 #' \dontrun{
@@ -283,8 +287,10 @@ plot_actions_card <- function(stats = "rghcard-data", file = "rghcard-actions.pn
 #' @examples
 #' stats <- get_example_stats()
 #' view_card(card = plot_code_card(stats = stats, file = NULL), where = "plots")
-#' card <- plot_code_card(stats = stats, file = NULL, theme = "light",
-#'                        panels = c("code_languages", "top_forked", "top_watched"))
+#' card <- plot_code_card(
+#'   stats = stats, file = NULL, theme = "light",
+#'   panels = c("code_languages", "top_forked", "top_watched")
+#' )
 #' view_card(card = card, where = "plots")
 #'
 #' \dontrun{
@@ -309,31 +315,39 @@ plot_code_card <- function(stats = "rghcard-data", file = "rghcard-code.png",
 #' @return The file, invisibly, or the SVG code when `file` is `NULL`.
 #' @keywords internal
 #' @examples
-#' svg <- rghcard:::draw_card(kind = "stats", stats = get_example_stats(), file = NULL,
-#'                            theme = "dark", days = 30, panels = NULL, title = NULL,
-#'                            width = 900)
+#' svg <- rghcard:::draw_card(
+#'   kind = "stats", stats = get_example_stats(), file = NULL,
+#'   theme = "dark", days = 30, panels = NULL, title = NULL,
+#'   width = 900
+#' )
 #' view_card(card = svg, where = "plots")
 #'
 #' \dontrun{
 #' # the card saved as a PNG file
-#' rghcard:::draw_card(kind = "stats", stats = get_example_stats(), file = "rghcard-stats.png",
-#'                     theme = "dark", days = 30, panels = NULL, title = NULL, width = 900)
+#' rghcard:::draw_card(
+#'   kind = "stats", stats = get_example_stats(), file = "rghcard-stats.png",
+#'   theme = "dark", days = 30, panels = NULL, title = NULL, width = 900
+#' )
 #' }
 draw_card <- function(kind, stats, file, theme, days, panels, title, width) {
   if (is.character(stats)) stats <- read_stats(stats)
   if (!inherits(stats, "rghcard_stats")) {
     stop("`stats` must come from collect_stats() or read_stats(), or be the folder of the history.",
-         call. = FALSE)
+      call. = FALSE
+    )
   }
   if (!is.null(panels) && (!length(panels) || length(panels) > 3 || !all(panels %in% panel_kinds))) {
     stop("`panels` must be one to three of: ", paste(panel_kinds, collapse = ", "), ".",
-         call. = FALSE)
+      call. = FALSE
+    )
   }
   if (!is.numeric(days) || length(days) != 1 || days < 1) {
     stop("`days` must be a number of days, 1 or more.", call. = FALSE)
   }
   svg <- card_svg(kind, stats, theme, round(days), panels, title, width)
-  if (is.null(file)) return(svg)
+  if (is.null(file)) {
+    return(svg)
+  }
   if (!dir.exists(dirname(file))) dir.create(dirname(file), recursive = TRUE)
   if (grepl("\\.svg$", file, ignore.case = TRUE)) {
     writeLines(enc2utf8(svg), file, useBytes = TRUE)
@@ -351,11 +365,13 @@ draw_card <- function(kind, stats, file, theme, days, panels, title, width) {
 #' @description The values of `panels` in the card functions, such as [plot_stats_card()]; any card
 #' can show any of them. [panel_data()] makes each chart.
 #' @noRd
-panel_kinds <- c("views", "clones", "actions", "top_viewed", "top_cloned", "top_starred",
-                 "languages", "contributions", "commit_languages", "contribution_types",
-                 "weekdays", "top_committed", "visitors", "referrers", "top_pages",
-                 "top_workflows", "run_time", "top_failed", "code_languages", "stars_history",
-                 "largest", "top_forked", "top_watched")
+panel_kinds <- c(
+  "views", "clones", "actions", "top_viewed", "top_cloned", "top_starred",
+  "languages", "contributions", "commit_languages", "contribution_types",
+  "weekdays", "top_committed", "visitors", "referrers", "top_pages",
+  "top_workflows", "run_time", "top_failed", "code_languages", "stars_history",
+  "largest", "top_forked", "top_watched"
+)
 ##########################################################################################
 # CARD FONT
 ##########################################################################################
@@ -381,12 +397,17 @@ card_font <- "-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvet
 card_colors <- function(theme) {
   # blue, orange, aqua, yellow and magenta: neighbors stay apart for color vision deficiency
   switch(theme,
-         dark = list(surface = "#0d1117", border = "#3d444d", grid = "#21262d", axis = "#3d444d",
-                     text = "#e6edf3", muted = "#9198a1", series = "#338ced",
-                     categorical = c("#338ced", "#e76624", "#00a888", "#d28e05", "#e24d8b")),
-         light = list(surface = "#ffffff", border = "#d1d9e0", grid = "#eff2f5", axis = "#d1d9e0",
-                      text = "#1f2328", muted = "#59636e", series = "#257de0",
-                      categorical = c("#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac")))
+    dark = list(
+      surface = "#0d1117", border = "#3d444d", grid = "#21262d", axis = "#3d444d",
+      text = "#e6edf3", muted = "#9198a1", series = "#338ced",
+      categorical = c("#338ced", "#e76624", "#00a888", "#d28e05", "#e24d8b")
+    ),
+    light = list(
+      surface = "#ffffff", border = "#d1d9e0", grid = "#eff2f5", axis = "#d1d9e0",
+      text = "#1f2328", muted = "#59636e", series = "#257de0",
+      categorical = c("#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac")
+    )
+  )
 }
 ##########################################################################################
 # CONTRIBUTION TYPE COLORS
@@ -401,8 +422,10 @@ card_colors <- function(theme) {
 #' @return A color for each type, as `"#RRGGBB"`.
 #' @keywords internal
 #' @examples
-#' rghcard:::type_colors(types = c("Commits", "Issues", "Private"),
-#'                       col = rghcard:::card_colors(theme = "dark"))
+#' rghcard:::type_colors(
+#'   types = c("Commits", "Issues", "Private"),
+#'   col = rghcard:::card_colors(theme = "dark")
+#' )
 type_colors <- function(types, col) {
   slots <- c("Commits", "Pull requests", "Issues", "Reviews", "New repos")
   fill <- col$categorical[match(types, slots)]
@@ -422,15 +445,20 @@ type_colors <- function(types, col) {
 #' @return A color for each language, as `"#RRGGBB"`.
 #' @keywords internal
 #' @examples
-#' rghcard:::language_colors(languages = c("R", "Python", "PowerShell", "Other"),
-#'                           col = rghcard:::card_colors(theme = "dark"))
-#' rghcard:::language_colors(languages = c("JavaScript", "Shell"),
-#'                           col = rghcard:::card_colors(theme = "light"))
+#' rghcard:::language_colors(
+#'   languages = c("R", "Python", "PowerShell", "Other"),
+#'   col = rghcard:::card_colors(theme = "dark")
+#' )
+#' rghcard:::language_colors(
+#'   languages = c("JavaScript", "Shell"),
+#'   col = rghcard:::card_colors(theme = "light")
+#' )
 language_colors <- function(languages, col) {
   known <- utils::read.csv(system.file("extdata", "language-colors.csv", package = "rghcard"))
   color <- known$color[match(languages, known$language)]
   vapply(color, function(hex) if (is.na(hex)) col$muted else visible_color(hex, col$surface), "",
-         USE.NAMES = FALSE)
+    USE.NAMES = FALSE
+  )
 }
 ##########################################################################################
 # VISIBLE COLOR
@@ -454,14 +482,20 @@ language_colors <- function(languages, col) {
 #' # R: as it is
 #' rghcard:::visible_color(hex = "#198CE7", surface = "#0d1117")
 visible_color <- function(hex, surface, ratio = 2) {
-  if (contrast_ratio(hex, surface) >= ratio) return(hex)
+  if (contrast_ratio(hex, surface) >= ratio) {
+    return(hex)
+  }
   # linear RGB to OKLab, and back (Ottosson, 2020)
-  m1 <- matrix(c(0.4122214708, 0.5363325363, 0.0514459929,
-                 0.2119034982, 0.6806995451, 0.1073969566,
-                 0.0883024619, 0.2817188376, 0.6299787005), 3, byrow = TRUE)
-  m2 <- matrix(c(0.2104542553, 0.7936177850, -0.0040720468,
-                 1.9779984951, -2.4285922050, 0.4505937099,
-                 0.0259040371, 0.7827717662, -0.8086757660), 3, byrow = TRUE)
+  m1 <- matrix(c(
+    0.4122214708, 0.5363325363, 0.0514459929,
+    0.2119034982, 0.6806995451, 0.1073969566,
+    0.0883024619, 0.2817188376, 0.6299787005
+  ), 3, byrow = TRUE)
+  m2 <- matrix(c(
+    0.2104542553, 0.7936177850, -0.0040720468,
+    1.9779984951, -2.4285922050, 0.4505937099,
+    0.0259040371, 0.7827717662, -0.8086757660
+  ), 3, byrow = TRUE)
   lab <- m2 %*% (m1 %*% linear_rgb(hex))^(1 / 3)
   to_hex <- function(lab) {
     rgb <- pmin(pmax(solve(m1, solve(m2, lab)^3), 0), 1)
@@ -487,7 +521,7 @@ visible_color <- function(hex, surface, ratio = 2) {
 #' @return The ratio, a number from 1 to 21.
 #' @keywords internal
 #' @examples
-#' rghcard:::contrast_ratio(a = "#198CE7", b = "#0d1117")   # R on GitHub's dark mode
+#' rghcard:::contrast_ratio(a = "#198CE7", b = "#0d1117") # R on GitHub's dark mode
 contrast_ratio <- function(a, b) {
   y <- vapply(c(a, b), function(hex) sum(c(0.2126, 0.7152, 0.0722) * linear_rgb(hex)), 0)
   (max(y) + 0.05) / (min(y) + 0.05)
@@ -543,13 +577,15 @@ card_data <- function(stats, days) {
   actions$date <- substr(actions$created, 1, 10)
   time <- function(x) as.POSIXct(x, format = "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
   actions$minutes <- as.numeric(difftime(time(actions$finished), time(actions$started),
-                                         units = "mins"))
+    units = "mins"
+  ))
   # the 14 days of GitHub at the last collection that read the traffic: the sites and the pages
   # of a collection before it would count some days twice
   last_read <- suppressWarnings(max(stats$traffic$fetched))
   at_last_read <- function(df) keep(df[df$fetched %in% last_read, , drop = FALSE])
   profile <- stats$profile[stats$profile$date == suppressWarnings(max(stats$profile$date)), ,
-                           drop = FALSE]
+    drop = FALSE
+  ]
   updated <- attr(stats, "updated")
   if (!length(updated) || is.na(updated)) updated <- as.Date(Sys.time(), tz = "UTC")
   # the card ends on the last full day: GitHub is still counting the day of the collection
@@ -571,14 +607,18 @@ card_data <- function(stats, days) {
   releases <- keep(stats$releases)
   releases <- releases[releases$fetched == suppressWarnings(max(releases$fetched)), , drop = FALSE]
   user <- attr(stats, "user")
-  c(list(user = if (!length(user) || is.na(user)) "" else user, latest = latest,
-         views = in_window(views), clones = in_window(clones), actions = in_window(actions),
-         has_actions = nrow(actions) > 0, releases = releases, traffic = traffic,
-         totals = at_last_read(stats$traffic), referrers = at_last_read(stats$referrers),
-         pages = at_last_read(stats$pages), languages = keep(stats$languages),
-         stars = keep(stats$stars), profile = profile, types = stats$contribution_types,
-         start = start, end = end, ndays = as.integer(end - start) + 1, updated = updated),
-    contribution_data(stats, updated))
+  c(
+    list(
+      user = if (!length(user) || is.na(user)) "" else user, latest = latest,
+      views = in_window(views), clones = in_window(clones), actions = in_window(actions),
+      has_actions = nrow(actions) > 0, releases = releases, traffic = traffic,
+      totals = at_last_read(stats$traffic), referrers = at_last_read(stats$referrers),
+      pages = at_last_read(stats$pages), languages = keep(stats$languages),
+      stars = keep(stats$stars), profile = profile, types = stats$contribution_types,
+      start = start, end = end, ndays = as.integer(end - start) + 1, updated = updated
+    ),
+    contribution_data(stats, updated)
+  )
 }
 ##########################################################################################
 # CONTRIBUTION DATA
@@ -600,13 +640,16 @@ contribution_data <- function(stats, updated) {
   months <- rev(seq(this_month, by = "-1 month", length.out = 13)[-1])
   month_of <- substr(contrib$date, 1, 7)
   per_month <- vapply(format(months, "%Y-%m"), function(m) sum(contrib$count[month_of == m]), 0,
-                      USE.NAMES = FALSE)
+    USE.NAMES = FALSE
+  )
   joined <- attr(stats, "joined")
   if (!length(joined) || is.na(joined)) {
     joined <- if (nrow(contrib)) min(as.Date(contrib$date)) else as.Date(NA)
   }
-  list(contributions = contrib, months = data.frame(date = months, value = per_month),
-       streaks = streaks(contrib, updated), joined = joined, commits = stats$commits)
+  list(
+    contributions = contrib, months = data.frame(date = months, value = per_month),
+    streaks = streaks(contrib, updated), joined = joined, commits = stats$commits
+  )
 }
 ##########################################################################################
 # STREAKS
@@ -622,22 +665,30 @@ contribution_data <- function(stats, updated) {
 #'   its last day `end` and its `length` in days: `NA`, `NA` and 0 when there is none.
 #' @keywords internal
 #' @examples
-#' contrib <- data.frame(date = c("2026-11-28", "2026-11-29", "2026-12-01", "2026-12-02"),
-#'                       count = c(3, 1, 2, 5))
+#' contrib <- data.frame(
+#'   date = c("2026-11-28", "2026-11-29", "2026-12-01", "2026-12-02"),
+#'   count = c(3, 1, 2, 5)
+#' )
 #' str(rghcard:::streaks(contrib = contrib, today = as.Date("2026-12-03")))
 streaks <- function(contrib, today) {
   none <- list(start = as.Date(NA), end = as.Date(NA), length = 0)
   active <- sort(unique(as.Date(contrib$date[which(contrib$count > 0)])))
-  if (!length(active)) return(list(current = none, longest = none))
+  if (!length(active)) {
+    return(list(current = none, longest = none))
+  }
   days <- seq(min(active), max(today, max(active)), by = "day")
   runs <- rle(days %in% active)
   last <- cumsum(runs$lengths)
-  runs <- data.frame(start = days[last - runs$lengths + 1], end = days[last],
-                     length = runs$lengths)[runs$values, , drop = FALSE]
-  longest <- runs[max(which(runs$length == max(runs$length))), ]   # the latest of equal ones
+  runs <- data.frame(
+    start = days[last - runs$lengths + 1], end = days[last],
+    length = runs$lengths
+  )[runs$values, , drop = FALSE]
+  longest <- runs[max(which(runs$length == max(runs$length))), ] # the latest of equal ones
   current <- runs[nrow(runs), ]
-  list(current = if (current$end >= today - 1) as.list(current) else none,
-       longest = as.list(longest))
+  list(
+    current = if (current$end >= today - 1) as.list(current) else none,
+    longest = as.list(longest)
+  )
 }
 ##########################################################################################
 # TRAFFIC RANGE
@@ -652,9 +703,13 @@ streaks <- function(contrib, today) {
 #' @return The first and the last day, dates.
 #' @keywords internal
 #' @examples
-#' rows <- data.frame(repo = c("rwf", "snp", "rwf", "snp", "snp"),
-#'                    date = c("2026-12-01", "2026-12-01", "2026-12-02", "2026-12-02",
-#'                             "2026-12-03"))
+#' rows <- data.frame(
+#'   repo = c("rwf", "snp", "rwf", "snp", "snp"),
+#'   date = c(
+#'     "2026-12-01", "2026-12-01", "2026-12-02", "2026-12-02",
+#'     "2026-12-03"
+#'   )
+#' )
 #' # 3 December has the traffic of one repository of two, and is left out
 #' rghcard:::traffic_range(rows = rows)
 traffic_range <- function(rows) {
@@ -694,19 +749,25 @@ period_text <- function(n) if (n == 1) "last day" else paste("last", n, "days")
 card_tiles <- function(d) {
   period <- period_text(d$ndays)
   tiles <- list(
-    list("Repositories", fmt_compact(nrow(d$latest)),
-         if (any(d$latest$private)) "public and private" else "public"),
+    list(
+      "Repositories", fmt_compact(nrow(d$latest)),
+      if (any(d$latest$private)) "public and private" else "public"
+    ),
     list("Stars", fmt_compact(sum(d$latest$stars)), "total")
   )
   if (d$traffic) {
-    tiles <- c(tiles, list(list("Page views", fmt_compact(sum(d$views$count)), period),
-                           list("Clones", fmt_compact(sum(d$clones$count)), period)))
+    tiles <- c(tiles, list(
+      list("Page views", fmt_compact(sum(d$views$count)), period),
+      list("Clones", fmt_compact(sum(d$clones$count)), period)
+    ))
   } else {
     tiles <- c(tiles, list(list("Forks", fmt_compact(sum(d$latest$forks)), "total")))
   }
   if (nrow(d$releases)) {
-    tiles <- c(tiles, list(list("Release downloads", fmt_compact(sum(d$releases$downloads)),
-                                "all time")))
+    tiles <- c(tiles, list(list(
+      "Release downloads", fmt_compact(sum(d$releases$downloads)),
+      "all time"
+    )))
   }
   if (d$has_actions) {
     tiles <- c(tiles, list(list("Actions runs", fmt_compact(nrow(d$actions)), period)))
@@ -738,16 +799,22 @@ contribution_tiles <- function(d) {
   } else if (format(s$longest$start, "%Y") == year && format(s$longest$end, "%Y") == year) {
     paste0(fmt_day(s$longest$start), " \u2013 ", fmt_day(s$longest$end))
   } else {
-    fmt_range(s$longest$start, s$longest$end)   # 7 Apr - 17 May 2025
+    fmt_range(s$longest$start, s$longest$end) # 7 Apr - 17 May 2025
   }
   list(
-    list("Contributions", fmt_compact(sum(d$contributions$count)),
-         if (is.na(d$joined)) "all time" else paste("since", fmt_month(d$joined))),
+    list(
+      "Contributions", fmt_compact(sum(d$contributions$count)),
+      if (is.na(d$joined)) "all time" else paste("since", fmt_month(d$joined))
+    ),
     list("Last 12 months", fmt_compact(sum(d$months$value)), "contributions"),
-    list("Commits", fmt_compact(sum(d$commits$commits)),
-         if (isTRUE(any(d$commits$private))) "public and private" else "public repositories"),
-    list("Current streak", days_text(s$current$length),
-         if (s$current$length) paste("since", day_text(s$current$start)) else "none running"),
+    list(
+      "Commits", fmt_compact(sum(d$commits$commits)),
+      if (isTRUE(any(d$commits$private))) "public and private" else "public repositories"
+    ),
+    list(
+      "Current streak", days_text(s$current$length),
+      if (s$current$length) paste("since", day_text(s$current$start)) else "none running"
+    ),
     list("Longest streak", days_text(s$longest$length), longest)
   )
 }
@@ -772,8 +839,10 @@ activity_tiles <- function(d) {
     list("Issues", fmt_compact(total("issues")), since),
     list("Reviews", fmt_compact(total("reviews")), since),
     list("New repositories", fmt_compact(total("repositories")), since),
-    list("Followers", fmt_compact(if (nrow(d$profile)) d$profile$followers[1] else NA),
-         if (is.na(following)) "on GitHub" else paste("following", fmt_compact(following)))
+    list(
+      "Followers", fmt_compact(if (nrow(d$profile)) d$profile$followers[1] else NA),
+      if (is.na(following)) "on GitHub" else paste("following", fmt_compact(following))
+    )
   )
 }
 ##########################################################################################
@@ -797,10 +866,14 @@ visitors_tiles <- function(d) {
     list("Visitors", fmt_compact(total(t$visitors)), "unique, last 14 days"),
     list("Page views", fmt_compact(total(t$views)), "last 14 days"),
     list("Cloners", fmt_compact(total(t$cloners)), "unique, last 14 days"),
-    list("Referring sites", fmt_compact(if (nrow(t)) length(unique(d$referrers$referrer)) else NA),
-         "last 14 days"),
-    list("Visited", if (is.na(visited)) "\u2013" else paste(visited, "of", nrow(d$latest)),
-         "repositories")
+    list(
+      "Referring sites", fmt_compact(if (nrow(t)) length(unique(d$referrers$referrer)) else NA),
+      "last 14 days"
+    ),
+    list(
+      "Visited", if (is.na(visited)) "\u2013" else paste(visited, "of", nrow(d$latest)),
+      "repositories"
+    )
   )
 }
 ##########################################################################################
@@ -831,14 +904,25 @@ actions_tiles <- function(d) {
   repos <- length(unique(runs$repo))
   list(
     list("Runs", fmt_compact(nrow(runs)), period),
-    list("Succeeded", if (any(finished)) paste0(pct, "%") else "\u2013",
-         if (any(finished)) paste("of", fmt_compact(sum(finished)), "finished") else "no finished runs"),
+    list(
+      "Succeeded", if (any(finished)) paste0(pct, "%") else "\u2013",
+      if (any(finished)) paste("of", fmt_compact(sum(finished)), "finished") else "no finished runs"
+    ),
     list("Failed", fmt_compact(sum(failed)), period),
-    list("Run time", if (timed) fmt_duration(sum(runs$minutes, na.rm = TRUE)) else "\u2013",
-         if (timed == nrow(runs)) period else if (!timed) "no timed runs"
-         else paste("of", fmt_compact(timed), "timed runs")),
-    list("Workflows", fmt_compact(nrow(unique(runs[c("repo", "workflow")]))),
-         paste("in", repos, if (repos == 1) "repository" else "repositories"))
+    list(
+      "Run time", if (timed) fmt_duration(sum(runs$minutes, na.rm = TRUE)) else "\u2013",
+      if (timed == nrow(runs)) {
+        period
+      } else if (!timed) {
+        "no timed runs"
+      } else {
+        paste("of", fmt_compact(timed), "timed runs")
+      }
+    ),
+    list(
+      "Workflows", fmt_compact(nrow(unique(runs[c("repo", "workflow")]))),
+      paste("in", repos, if (repos == 1) "repository" else "repositories")
+    )
   )
 }
 ##########################################################################################
@@ -862,12 +946,18 @@ code_tiles <- function(d) {
   recent <- sum(d$stars$count[as.Date(d$stars$date) > d$updated - 365])
   watchers <- d$latest$watchers
   list(
-    list("Code", if (nrow(code)) fmt_bytes(sum(code$bytes)) else "\u2013",
-         if (repos) paste("in", repos, if (repos == 1) "repository" else "repositories") else "none yet"),
-    list("Languages", fmt_compact(if (nrow(code)) length(unique(code$language)) else NA),
-         if (nrow(most)) paste("mostly", most$label) else "none yet"),
-    list("Stars", fmt_compact(sum(d$latest$stars)),
-         if (nrow(d$stars)) paste0("+", fmt_compact(recent), " in 12 months") else "total"),
+    list(
+      "Code", if (nrow(code)) fmt_bytes(sum(code$bytes)) else "\u2013",
+      if (repos) paste("in", repos, if (repos == 1) "repository" else "repositories") else "none yet"
+    ),
+    list(
+      "Languages", fmt_compact(if (nrow(code)) length(unique(code$language)) else NA),
+      if (nrow(most)) paste("mostly", most$label) else "none yet"
+    ),
+    list(
+      "Stars", fmt_compact(sum(d$latest$stars)),
+      if (nrow(d$stars)) paste0("+", fmt_compact(recent), " in 12 months") else "total"
+    ),
     list("Forks", fmt_compact(sum(d$latest$forks)), "total"),
     list("Watchers", fmt_compact(if (all(is.na(watchers))) NA else sum(watchers, na.rm = TRUE)), "total")
   )
@@ -884,8 +974,10 @@ code_tiles <- function(d) {
 #' @keywords internal
 #' @examples
 #' views <- data.frame(date = c("2026-12-01", "2026-12-03", "2026-12-03"), count = c(5, 2, 4))
-#' rghcard:::daily(df = views, start = as.Date("2026-12-01"), end = as.Date("2026-12-04"),
-#'                 value = "count")
+#' rghcard:::daily(
+#'   df = views, start = as.Date("2026-12-01"), end = as.Date("2026-12-04"),
+#'   value = "count"
+#' )
 #' rghcard:::daily(df = views, start = as.Date("2026-12-01"), end = as.Date("2026-12-04"))
 daily <- function(df, start, end, value = NULL) {
   days <- seq(start, end, by = "day")
@@ -909,15 +1001,21 @@ daily <- function(df, start, end, value = NULL) {
 #' @keywords internal
 #' @examples
 #' rghcard:::group_top(group = c("R", "Python", "R", NA, "Shell"), value = c(1, 1, 1, 1, 1), n = 2)
-#' rghcard:::group_top(group = c("R", "Python", "R", "Shell", "TeX"), value = c(1, 1, 1, 1, 1),
-#'                     n = 2, other = TRUE)
+#' rghcard:::group_top(
+#'   group = c("R", "Python", "R", "Shell", "TeX"), value = c(1, 1, 1, 1, 1),
+#'   n = 2, other = TRUE
+#' )
 group_top <- function(group, value, n = 5, other = FALSE) {
-  if (!length(group)) return(data.frame(label = character(), value = numeric()))
+  if (!length(group)) {
+    return(data.frame(label = character(), value = numeric()))
+  }
   total <- tapply(value, group, sum)
   total <- total[!is.na(total) & total > 0]
   total <- total[order(-total, names(total))]
   top <- data.frame(label = names(total), value = as.numeric(total))
-  if (!other || nrow(top) <= n + 1) return(utils::head(top, if (other) n + 1 else n))
+  if (!other || nrow(top) <= n + 1) {
+    return(utils::head(top, if (other) n + 1 else n))
+  }
   rbind(top[seq_len(n), ], data.frame(label = "Other", value = sum(top$value[-seq_len(n)])))
 }
 ##########################################################################################
@@ -944,90 +1042,140 @@ panel_data <- function(kind, d) {
   months <- paste0(fmt_month(d$months$date[1]), " \u2013 ", fmt_month(d$months$date[12]))
   since <- if (is.na(d$joined)) "all time" else paste("since", fmt_month(d$joined))
   failed <- d$actions[d$actions$conclusion %in% c("failure", "timed_out", "startup_failure"), ,
-                      drop = FALSE]
+    drop = FALSE
+  ]
   switch(kind,
-         views = list(type = "columns", title = "Page views", subtitle = paste("per day,", period),
-                      data = daily(d$views, d$start, d$end, "count"),
-                      unit = c("page view", "page views")),
-         clones = list(type = "columns", title = "Clones", subtitle = paste("per day,", period),
-                       data = daily(d$clones, d$start, d$end, "count"), unit = c("clone", "clones")),
-         actions = list(type = "columns", title = "GitHub Actions runs",
-                        subtitle = paste("per day,", period),
-                        data = daily(d$actions, d$start, d$end), unit = c("run", "runs")),
-         top_viewed = list(type = "bars", title = "Most viewed repositories",
-                           subtitle = paste("page views,", period),
-                           data = group_top(d$views$repo, d$views$count),
-                           unit = c("page view", "page views")),
-         top_cloned = list(type = "bars", title = "Most cloned repositories",
-                           subtitle = paste("clones,", period),
-                           data = group_top(d$clones$repo, d$clones$count),
-                           unit = c("clone", "clones")),
-         top_starred = list(type = "bars", title = "Most starred repositories", subtitle = "stars",
-                            data = group_top(d$latest$repo, d$latest$stars),
-                            unit = c("star", "stars")),
-         languages = list(type = "ring", title = "Languages by repositories",
-                          subtitle = "repositories per main language",
-                          data = group_top(d$latest$language, rep(1, nrow(d$latest)), other = TRUE),
-                          unit = c("repository", "repositories")),
-         contributions = list(type = "columns", by = "month", title = "Contributions",
-                              subtitle = paste("per month,", months),
-                              data = d$months, unit = c("contribution", "contributions")),
-         commit_languages = list(type = "ring", title = "Languages by commits",
-                                 subtitle = "commits per repository language",
-                                 data = group_top(d$commits$language, d$commits$commits, other = TRUE),
-                                 unit = c("commit", "commits")),
-         contribution_types = list(type = "ring", title = "Contributions by type", subtitle = since,
-                                   data = type_data(d$types), colors = "types",
-                                   unit = c("contribution", "contributions")),
-         weekdays = list(type = "columns", by = "label", title = "Contributions by weekday",
-                         subtitle = paste("per weekday,", months), data = weekday_data(d),
-                         unit = c("contribution", "contributions")),
-         top_committed = list(type = "bars", title = "Most committed repositories",
-                              subtitle = paste("commits,", since),
-                              data = group_top(repo_label(d$commits, d$user), d$commits$commits),
-                              unit = c("commit", "commits")),
-         visitors = list(type = "columns", title = "Visitors",
-                         subtitle = paste("unique per day,", period),
-                         data = daily(d$views, d$start, d$end, "uniques"),
-                         unit = c("visitor", "visitors")),
-         referrers = list(type = "bars", title = "Referring sites",
-                          subtitle = "page views, last 14 days",
-                          data = group_top(d$referrers$referrer, d$referrers$count),
-                          unit = c("page view", "page views")),
-         top_pages = list(type = "bars", title = "Most viewed pages",
-                          subtitle = "page views, last 14 days",
-                          data = group_top(page_label(d$pages$path, d$user), d$pages$count),
-                          unit = c("page view", "page views")),
-         top_workflows = list(type = "bars", title = "Busiest workflows",
-                              subtitle = paste("runs,", period),
-                              data = group_top(d$actions$workflow, rep(1, nrow(d$actions))),
-                              unit = c("run", "runs")),
-         run_time = list(type = "bars", title = "Run time by repository",
-                         subtitle = paste("start to end of the runs,", period),
-                         data = group_top(d$actions$repo, ifelse(is.na(d$actions$minutes), 0,
-                                                                 d$actions$minutes)),
-                         unit = c("of runs", "of runs"), fmt = fmt_duration),
-         top_failed = list(type = "bars", title = "Most failed workflows",
-                           subtitle = paste("failed runs,", period),
-                           data = group_top(failed$workflow, rep(1, nrow(failed))),
-                           unit = c("failed run", "failed runs")),
-         code_languages = list(type = "ring", title = "Languages by code size",
-                               subtitle = "bytes of code per language",
-                               data = group_top(d$languages$language, d$languages$bytes, other = TRUE),
-                               unit = c("of code", "of code"), fmt = fmt_bytes),
-         stars_history = list(type = "columns", by = "month", title = "Stars",
-                              subtitle = "total at the end of each month", data = star_months(d),
-                              unit = c("star", "stars")),
-         largest = list(type = "bars", title = "Largest repositories", subtitle = "bytes of code",
-                        data = group_top(d$languages$repo, d$languages$bytes),
-                        unit = c("of code", "of code"), fmt = fmt_bytes),
-         top_forked = list(type = "bars", title = "Most forked repositories", subtitle = "forks",
-                           data = group_top(d$latest$repo, d$latest$forks),
-                           unit = c("fork", "forks")),
-         top_watched = list(type = "bars", title = "Most watched repositories", subtitle = "watchers",
-                            data = group_top(d$latest$repo, ifelse(is.na(d$latest$watchers), 0,
-                                                                   d$latest$watchers)),
-                            unit = c("watcher", "watchers")))
+    views = list(
+      type = "columns", title = "Page views", subtitle = paste("per day,", period),
+      data = daily(d$views, d$start, d$end, "count"),
+      unit = c("page view", "page views")
+    ),
+    clones = list(
+      type = "columns", title = "Clones", subtitle = paste("per day,", period),
+      data = daily(d$clones, d$start, d$end, "count"), unit = c("clone", "clones")
+    ),
+    actions = list(
+      type = "columns", title = "GitHub Actions runs",
+      subtitle = paste("per day,", period),
+      data = daily(d$actions, d$start, d$end), unit = c("run", "runs")
+    ),
+    top_viewed = list(
+      type = "bars", title = "Most viewed repositories",
+      subtitle = paste("page views,", period),
+      data = group_top(d$views$repo, d$views$count),
+      unit = c("page view", "page views")
+    ),
+    top_cloned = list(
+      type = "bars", title = "Most cloned repositories",
+      subtitle = paste("clones,", period),
+      data = group_top(d$clones$repo, d$clones$count),
+      unit = c("clone", "clones")
+    ),
+    top_starred = list(
+      type = "bars", title = "Most starred repositories", subtitle = "stars",
+      data = group_top(d$latest$repo, d$latest$stars),
+      unit = c("star", "stars")
+    ),
+    languages = list(
+      type = "ring", title = "Languages by repositories",
+      subtitle = "repositories per main language",
+      data = group_top(d$latest$language, rep(1, nrow(d$latest)), other = TRUE),
+      unit = c("repository", "repositories")
+    ),
+    contributions = list(
+      type = "columns", by = "month", title = "Contributions",
+      subtitle = paste("per month,", months),
+      data = d$months, unit = c("contribution", "contributions")
+    ),
+    commit_languages = list(
+      type = "ring", title = "Languages by commits",
+      subtitle = "commits per repository language",
+      data = group_top(d$commits$language, d$commits$commits, other = TRUE),
+      unit = c("commit", "commits")
+    ),
+    contribution_types = list(
+      type = "ring", title = "Contributions by type", subtitle = since,
+      data = type_data(d$types), colors = "types",
+      unit = c("contribution", "contributions")
+    ),
+    weekdays = list(
+      type = "columns", by = "label", title = "Contributions by weekday",
+      subtitle = paste("per weekday,", months), data = weekday_data(d),
+      unit = c("contribution", "contributions")
+    ),
+    top_committed = list(
+      type = "bars", title = "Most committed repositories",
+      subtitle = paste("commits,", since),
+      data = group_top(repo_label(d$commits, d$user), d$commits$commits),
+      unit = c("commit", "commits")
+    ),
+    visitors = list(
+      type = "columns", title = "Visitors",
+      subtitle = paste("unique per day,", period),
+      data = daily(d$views, d$start, d$end, "uniques"),
+      unit = c("visitor", "visitors")
+    ),
+    referrers = list(
+      type = "bars", title = "Referring sites",
+      subtitle = "page views, last 14 days",
+      data = group_top(d$referrers$referrer, d$referrers$count),
+      unit = c("page view", "page views")
+    ),
+    top_pages = list(
+      type = "bars", title = "Most viewed pages",
+      subtitle = "page views, last 14 days",
+      data = group_top(page_label(d$pages$path, d$user), d$pages$count),
+      unit = c("page view", "page views")
+    ),
+    top_workflows = list(
+      type = "bars", title = "Busiest workflows",
+      subtitle = paste("runs,", period),
+      data = group_top(d$actions$workflow, rep(1, nrow(d$actions))),
+      unit = c("run", "runs")
+    ),
+    run_time = list(
+      type = "bars", title = "Run time by repository",
+      subtitle = paste("start to end of the runs,", period),
+      data = group_top(d$actions$repo, ifelse(is.na(d$actions$minutes), 0,
+        d$actions$minutes
+      )),
+      unit = c("of runs", "of runs"), fmt = fmt_duration
+    ),
+    top_failed = list(
+      type = "bars", title = "Most failed workflows",
+      subtitle = paste("failed runs,", period),
+      data = group_top(failed$workflow, rep(1, nrow(failed))),
+      unit = c("failed run", "failed runs")
+    ),
+    code_languages = list(
+      type = "ring", title = "Languages by code size",
+      subtitle = "bytes of code per language",
+      data = group_top(d$languages$language, d$languages$bytes, other = TRUE),
+      unit = c("of code", "of code"), fmt = fmt_bytes
+    ),
+    stars_history = list(
+      type = "columns", by = "month", title = "Stars",
+      subtitle = "total at the end of each month", data = star_months(d),
+      unit = c("star", "stars")
+    ),
+    largest = list(
+      type = "bars", title = "Largest repositories", subtitle = "bytes of code",
+      data = group_top(d$languages$repo, d$languages$bytes),
+      unit = c("of code", "of code"), fmt = fmt_bytes
+    ),
+    top_forked = list(
+      type = "bars", title = "Most forked repositories", subtitle = "forks",
+      data = group_top(d$latest$repo, d$latest$forks),
+      unit = c("fork", "forks")
+    ),
+    top_watched = list(
+      type = "bars", title = "Most watched repositories", subtitle = "watchers",
+      data = group_top(d$latest$repo, ifelse(is.na(d$latest$watchers), 0,
+        d$latest$watchers
+      )),
+      unit = c("watcher", "watchers")
+    )
+  )
 }
 ##########################################################################################
 # CONTRIBUTIONS BY TYPE
@@ -1041,8 +1189,10 @@ panel_data <- function(kind, d) {
 #' @examples
 #' rghcard:::type_data(types = get_example_stats()$contribution_types)
 type_data <- function(types) {
-  columns <- c(Commits = "commits", "Pull requests" = "pull_requests", Issues = "issues",
-               Reviews = "reviews", "New repos" = "repositories", Private = "private")
+  columns <- c(
+    Commits = "commits", "Pull requests" = "pull_requests", Issues = "issues",
+    Reviews = "reviews", "New repos" = "repositories", Private = "private"
+  )
   value <- vapply(columns, function(column) sum(types[[column]], na.rm = TRUE), 0)
   data <- data.frame(label = names(columns), value = unname(value))
   data[data$value > 0, , drop = FALSE]
@@ -1062,11 +1212,13 @@ weekday_data <- function(d) {
   first <- d$months$date[1]
   after <- seq(d$months$date[12], by = "1 month", length.out = 2)[2]
   days <- d$contributions[as.Date(d$contributions$date) >= first &
-                            as.Date(d$contributions$date) < after, , drop = FALSE]
+    as.Date(d$contributions$date) < after, , drop = FALSE]
   # %u numbers the days from Monday, whatever the language of the machine
   weekday <- as.integer(format(as.Date(days$date), "%u"))
-  data.frame(label = c("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"),
-             value = vapply(1:7, function(i) sum(days$count[weekday == i]), 0))
+  data.frame(
+    label = c("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"),
+    value = vapply(1:7, function(i) sum(days$count[weekday == i]), 0)
+  )
 }
 ##########################################################################################
 # STARS PER MONTH
@@ -1100,7 +1252,8 @@ star_months <- function(d) {
 #' rghcard:::repo_label(commits = commits, user = "ann")
 repo_label <- function(commits, user) {
   ifelse(tolower(commits$owner) == tolower(user), commits$repo,
-         paste0(commits$owner, "/", commits$repo))
+    paste0(commits$owner, "/", commits$repo)
+  )
 }
 ##########################################################################################
 # PAGE LABEL
@@ -1134,12 +1287,18 @@ page_label <- function(path, user) {
 #' @examples
 #' rghcard:::tip_text(label = "3 Dec 2026", value = 45, unit = c("page view", "page views"))
 #' rghcard:::tip_text(label = "rwf", value = 1, unit = c("star", "stars"))
-#' rghcard:::tip_text(label = "rwf", value = 1258291, unit = c("of code", "of code"),
-#'                    fmt = rghcard:::fmt_bytes)
+#' rghcard:::tip_text(
+#'   label = "rwf", value = 1258291, unit = c("of code", "of code"),
+#'   fmt = rghcard:::fmt_bytes
+#' )
 tip_text <- function(label, value, unit, fmt = NULL) {
-  if (!is.null(fmt)) return(paste0(label, ": ", fmt(value), " ", unit[2]))
-  paste0(label, ": ", formatC(value, format = "d", big.mark = ","), " ",
-         if (value == 1) unit[1] else unit[2])
+  if (!is.null(fmt)) {
+    return(paste0(label, ": ", fmt(value), " ", unit[2]))
+  }
+  paste0(
+    label, ": ", formatC(value, format = "d", big.mark = ","), " ",
+    if (value == 1) unit[1] else unit[2]
+  )
 }
 ##########################################################################################
 # CARD SPEC
@@ -1154,33 +1313,48 @@ tip_text <- function(label, value, unit, fmt = NULL) {
 #'   [card_tiles()]), `range` (the days, as text) and `note` (`NULL` for none).
 #' @keywords internal
 #' @examples
-#' spec <- rghcard:::card_spec(kind = "activity",
-#'                             d = rghcard:::card_data(stats = get_example_stats(), days = 30))
+#' spec <- rghcard:::card_spec(
+#'   kind = "activity",
+#'   d = rghcard:::card_data(stats = get_example_stats(), days = 30)
+#' )
 #' spec[c("heading", "panels", "range", "note")]
 card_spec <- function(kind, d) {
   since_joined <- if (is.na(d$joined)) "" else fmt_range(d$joined, d$updated)
   days <- fmt_range(d$start, d$end)
   graph <- "Contributions as the contribution graph of the GitHub profile counts them."
   switch(kind,
-         stats = list(heading = "GitHub statistics",
-                      panels = if (d$traffic) c("views", "clones", "top_viewed") else c("actions", "top_starred", "languages"),
-                      tiles = card_tiles(d), range = days,
-                      note = if (d$traffic) "Clones include automated ones: GitHub Actions runs, package builders, app deployments."),
-         contributions = list(heading = "GitHub contributions",
-                              panels = c("contributions", "commit_languages", "languages"),
-                              tiles = contribution_tiles(d), range = since_joined, note = graph),
-         activity = list(heading = "GitHub activity",
-                         panels = c("contribution_types", "weekdays", "top_committed"),
-                         tiles = activity_tiles(d), range = since_joined, note = graph),
-         visitors = list(heading = "GitHub visitors", panels = c("visitors", "referrers", "top_pages"),
-                         tiles = visitors_tiles(d), range = days,
-                         note = "GitHub counts visitors per repository: a visitor of two counts twice."),
-         actions = list(heading = "GitHub Actions", panels = c("actions", "top_workflows", "run_time"),
-                        tiles = actions_tiles(d), range = days,
-                        note = "Run time: from the start of each run to its end, not the minutes GitHub bills."),
-         code = list(heading = "GitHub code", panels = c("code_languages", "stars_history", "largest"),
-                     tiles = code_tiles(d), range = paste(fmt_day(d$updated), format(d$updated, "%Y")),
-                     note = "Code as GitHub's language bars count it: without documentation, vendored or generated files."))
+    stats = list(
+      heading = "GitHub statistics",
+      panels = if (d$traffic) c("views", "clones", "top_viewed") else c("actions", "top_starred", "languages"),
+      tiles = card_tiles(d), range = days,
+      note = if (d$traffic) "Clones include automated ones: GitHub Actions runs, package builders, app deployments."
+    ),
+    contributions = list(
+      heading = "GitHub contributions",
+      panels = c("contributions", "commit_languages", "languages"),
+      tiles = contribution_tiles(d), range = since_joined, note = graph
+    ),
+    activity = list(
+      heading = "GitHub activity",
+      panels = c("contribution_types", "weekdays", "top_committed"),
+      tiles = activity_tiles(d), range = since_joined, note = graph
+    ),
+    visitors = list(
+      heading = "GitHub visitors", panels = c("visitors", "referrers", "top_pages"),
+      tiles = visitors_tiles(d), range = days,
+      note = "GitHub counts visitors per repository: a visitor of two counts twice."
+    ),
+    actions = list(
+      heading = "GitHub Actions", panels = c("actions", "top_workflows", "run_time"),
+      tiles = actions_tiles(d), range = days,
+      note = "Run time: from the start of each run to its end, not the minutes GitHub bills."
+    ),
+    code = list(
+      heading = "GitHub code", panels = c("code_languages", "stars_history", "largest"),
+      tiles = code_tiles(d), range = paste(fmt_day(d$updated), format(d$updated, "%Y")),
+      note = "Code as GitHub's language bars count it: without documentation, vendored or generated files."
+    )
+  )
 }
 ##########################################################################################
 # CARD SVG
@@ -1192,8 +1366,10 @@ card_spec <- function(kind, d) {
 #' @return The SVG code, a character string.
 #' @keywords internal
 #' @examples
-#' svg <- rghcard:::card_svg(kind = "contributions", stats = get_example_stats(), theme = "dark",
-#'                           days = 30, panels = NULL, title = NULL, width = 900)
+#' svg <- rghcard:::card_svg(
+#'   kind = "contributions", stats = get_example_stats(), theme = "dark",
+#'   days = 30, panels = NULL, title = NULL, width = 900
+#' )
 #' cat(substr(svg, 1, 400))
 #' view_card(card = svg, where = "plots")
 card_svg <- function(kind, stats, theme, days, panels, title, width) {
@@ -1211,24 +1387,35 @@ card_svg <- function(kind, stats, theme, days, panels, title, width) {
   pad <- 24
   tiles <- spec$tiles
   summary <- paste(vapply(tiles, function(t) paste0(t[[1]], ": ", t[[2]], " (", t[[3]], ")"), ""),
-                   collapse = ", ")
+    collapse = ", "
+  )
   # named by aria-label and described by <desc>, without ids, which would clash between two cards
   # drawn inline on one page
   label <- paste(heading, "of", user)
   svg <- c(
-    sprintf(paste0('<svg xmlns="http://www.w3.org/2000/svg" width="%s" height="%s" ',
-                   'viewBox="0 0 %d %d" role="img" aria-label="%s" font-family="%s">'),
-            width, round(width * H / W), W, H, esc(label), card_font),
+    sprintf(
+      paste0(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="%s" height="%s" ',
+        'viewBox="0 0 %d %d" role="img" aria-label="%s" font-family="%s">'
+      ),
+      width, round(width * H / W), W, H, esc(label), card_font
+    ),
     sprintf("<title>%s</title>", esc(label)),
     sprintf("<desc>%s</desc>", esc(paste0(summary, if (nzchar(range)) ", ", range, "."))),
-    sprintf('<rect x="0.5" y="0.5" width="%d" height="%d" rx="6" fill="%s" stroke="%s"/>',
-            W - 1, H - 1, col$surface, col$border)
+    sprintf(
+      '<rect x="0.5" y="0.5" width="%d" height="%d" rx="6" fill="%s" stroke="%s"/>',
+      W - 1, H - 1, col$surface, col$border
+    )
   )
   # title and the days the numbers cover
   if (is.null(title)) {
-    svg <- c(svg, sprintf(paste0('<text x="%d" y="46" font-size="20" fill="%s"><tspan font-weight="600">',
-                                 '%s</tspan><tspan dx="7" fill="%s">\u00b7 %s</tspan></text>'),
-                          pad, col$text, esc(user), col$muted, heading))
+    svg <- c(svg, sprintf(
+      paste0(
+        '<text x="%d" y="46" font-size="20" fill="%s"><tspan font-weight="600">',
+        '%s</tspan><tspan dx="7" fill="%s">\u00b7 %s</tspan></text>'
+      ),
+      pad, col$text, esc(user), col$muted, heading
+    ))
   } else {
     svg <- c(svg, text_el(pad, 46, title, 20, col$text, 600))
   }
@@ -1239,13 +1426,17 @@ card_svg <- function(kind, stats, theme, days, panels, title, width) {
     x <- pad + (i - 1) * tile_w
     tx <- if (i == 1) x else x + 16
     if (i > 1) {
-      svg <- c(svg, sprintf('<line x1="%.1f" y1="76" x2="%.1f" y2="146" stroke="%s" stroke-width="1"/>',
-                            x, x, col$border))
+      svg <- c(svg, sprintf(
+        '<line x1="%.1f" y1="76" x2="%.1f" y2="146" stroke="%s" stroke-width="1"/>',
+        x, x, col$border
+      ))
     }
-    room <- tile_w - (tx - x) - 2   # up to the next hairline
-    svg <- c(svg, text_el(tx, 92, fit_text(tiles[[i]][[1]], 12, room), 12, col$muted),
-             text_el(tx, 124, fit_text(tiles[[i]][[2]], 26, room), 26, col$text, 600),
-             text_el(tx, 143, fit_text(tiles[[i]][[3]], 11, room), 11, col$muted))
+    room <- tile_w - (tx - x) - 2 # up to the next hairline
+    svg <- c(
+      svg, text_el(tx, 92, fit_text(tiles[[i]][[1]], 12, room), 12, col$muted),
+      text_el(tx, 124, fit_text(tiles[[i]][[2]], 26, room), 26, col$text, 600),
+      text_el(tx, 143, fit_text(tiles[[i]][[3]], 11, room), 11, col$muted)
+    )
   }
   # the charts
   gap <- 32
@@ -1253,21 +1444,33 @@ card_svg <- function(kind, stats, theme, days, panels, title, width) {
   for (i in seq_along(panels)) {
     x <- pad + (i - 1) * (panel_w + gap)
     p <- panel_data(panels[i], d)
-    svg <- c(svg, text_el(x, 190, p$title, 13, col$text, 600),
-             text_el(x, 207, p$subtitle, 11, col$muted),
-             switch(p$type,
-                    columns = columns_svg(p$data, x, panel_w, col, p$unit,
-                                          if (is.null(p$by)) "day" else p$by),
-                    bars = bars_svg(p$data, x, panel_w, col, p$unit, p$fmt),
-                    ring = ring_svg(p$data, x, panel_w, col, p$unit,
-                                    if (identical(p$colors, "types")) type_colors(p$data$label, col),
-                                    p$fmt)))
+    svg <- c(
+      svg, text_el(x, 190, p$title, 13, col$text, 600),
+      text_el(x, 207, p$subtitle, 11, col$muted),
+      switch(p$type,
+        columns = columns_svg(
+          p$data, x, panel_w, col, p$unit,
+          if (is.null(p$by)) "day" else p$by
+        ),
+        bars = bars_svg(p$data, x, panel_w, col, p$unit, p$fmt),
+        ring = ring_svg(
+          p$data, x, panel_w, col, p$unit,
+          if (identical(p$colors, "types")) type_colors(p$data$label, col),
+          p$fmt
+        )
+      )
+    )
   }
   if (!is.null(note)) svg <- c(svg, text_el(pad, H - 18, note, 11, col$muted))
-  svg <- c(svg, text_el(W - pad, H - 18, paste("rghcard \u00b7 updated", fmt_day(d$updated),
-                                               format(d$updated, "%Y")), 11, col$muted,
-                        anchor = "end"),
-           "</svg>")
+  svg <- c(
+    svg, text_el(W - pad, H - 18, paste(
+      "rghcard \u00b7 updated", fmt_day(d$updated),
+      format(d$updated, "%Y")
+    ), 11, col$muted,
+    anchor = "end"
+    ),
+    "</svg>"
+  )
   paste(svg, collapse = "\n")
 }
 ##########################################################################################
@@ -1284,11 +1487,15 @@ card_svg <- function(kind, stats, theme, days, panels, title, width) {
 #' @return A `<text>` element, as a character string.
 #' @keywords internal
 #' @examples
-#' rghcard:::text_el(x = 24, y = 46, label = "R & Python", size = 20, fill = "#e6edf3",
-#'                   weight = 600)
+#' rghcard:::text_el(
+#'   x = 24, y = 46, label = "R & Python", size = 20, fill = "#e6edf3",
+#'   weight = 600
+#' )
 text_el <- function(x, y, label, size, fill, weight = 400, anchor = "start") {
-  sprintf('<text x="%.1f" y="%.1f" font-size="%s" font-weight="%d" fill="%s" text-anchor="%s">%s</text>',
-          x, y, size, weight, fill, anchor, esc(label))
+  sprintf(
+    '<text x="%.1f" y="%.1f" font-size="%s" font-weight="%d" fill="%s" text-anchor="%s">%s</text>',
+    x, y, size, weight, fill, anchor, esc(label)
+  )
 }
 ##########################################################################################
 # COLUMNS
@@ -1309,34 +1516,56 @@ text_el <- function(x, y, label, size, fill, weight = 400, anchor = "start") {
 #' @keywords internal
 #' @examples
 #' data <- data.frame(date = as.Date("2026-12-01") + 0:6, value = c(3, 0, 5, 2, 8, 1, 4))
-#' svg <- rghcard:::columns_svg(data = data, x = 24, w = 260,
-#'                              col = rghcard:::card_colors(theme = "light"),
-#'                              unit = c("page view", "page views"))
+#' svg <- rghcard:::columns_svg(
+#'   data = data, x = 24, w = 260,
+#'   col = rghcard:::card_colors(theme = "light"),
+#'   unit = c("page view", "page views")
+#' )
 #' cat(substr(svg, 1, 300))
 #' # the chart in the Plots pane, in the part of a card that it takes
-#' chart <- paste0('<svg xmlns="http://www.w3.org/2000/svg" width="308" height="240" ',
-#'                 'viewBox="0 210 308 240" font-family="sans-serif">', svg, "</svg>")
+#' chart <- paste0(
+#'   '<svg xmlns="http://www.w3.org/2000/svg" width="308" height="240" ',
+#'   'viewBox="0 210 308 240" font-family="sans-serif">', svg, "</svg>"
+#' )
 #' view_card(card = chart, where = "plots")
-#' days <- data.frame(label = c("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"),
-#'                    value = c(52, 61, 58, 49, 40, 12, 9))
-#' svg <- rghcard:::columns_svg(data = days, x = 24, w = 260,
-#'                              col = rghcard:::card_colors(theme = "light"),
-#'                              unit = c("contribution", "contributions"), by = "label")
-#' chart <- paste0('<svg xmlns="http://www.w3.org/2000/svg" width="308" height="240" ',
-#'                 'viewBox="0 210 308 240" font-family="sans-serif">', svg, "</svg>")
+#' days <- data.frame(
+#'   label = c("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"),
+#'   value = c(52, 61, 58, 49, 40, 12, 9)
+#' )
+#' svg <- rghcard:::columns_svg(
+#'   data = days, x = 24, w = 260,
+#'   col = rghcard:::card_colors(theme = "light"),
+#'   unit = c("contribution", "contributions"), by = "label"
+#' )
+#' chart <- paste0(
+#'   '<svg xmlns="http://www.w3.org/2000/svg" width="308" height="240" ',
+#'   'viewBox="0 210 308 240" font-family="sans-serif">', svg, "</svg>"
+#' )
 #' view_card(card = chart, where = "plots")
 columns_svg <- function(data, x, w, col, unit, by = "day") {
   top_y <- 232
   base_y <- 420
   v <- data$value
-  axis_label <- switch(by, month = fmt_month, day = fmt_day, label = identity)
-  tip_label <- switch(by, month = fmt_month, day = function(d) paste(fmt_day(d), format(d, "%Y")),
-                      label = identity)
+  axis_label <- switch(by,
+    month = fmt_month,
+    day = fmt_day,
+    label = identity
+  )
+  tip_label <- switch(by,
+    month = fmt_month,
+    day = function(d) paste(fmt_day(d), format(d, "%Y")),
+    label = identity
+  )
   at <- if (by == "label") data$label else data$date
   if (!length(v) || max(v) <= 0) {
-    return(text_el(x + w / 2, 330, switch(by, month = "Nothing in these months",
-                                          day = "Nothing on these days", label = "Nothing yet"),
-                   12, col$muted, anchor = "middle"))
+    return(text_el(x + w / 2, 330, switch(by,
+      month = "Nothing in these months",
+      day = "Nothing on these days",
+      label = "Nothing yet"
+    ),
+    12, col$muted,
+    anchor = "middle"
+    ))
   }
   # the values are counts, so whole numbers only: up to 2, pretty() would step by a half, and the
   # labels, written as whole numbers, would read 0, 1, 1, 1, 2
@@ -1350,28 +1579,37 @@ columns_svg <- function(data, x, w, col, unit, by = "day") {
   y_of <- function(value) base_y - value / top * (base_y - top_y)
   out <- character()
   for (j in seq_along(ticks)) {
-    out <- c(out, sprintf('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="%s" stroke-width="1"/>',
-                          x0, y_of(ticks[j]), x1, y_of(ticks[j]),
-                          if (ticks[j] == 0) col$axis else col$grid),
-             text_el(x0 - 6, y_of(ticks[j]) + 3.5, labels[j], 10, col$muted, anchor = "end"))
+    out <- c(
+      out, sprintf(
+        '<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="%s" stroke-width="1"/>',
+        x0, y_of(ticks[j]), x1, y_of(ticks[j]),
+        if (ticks[j] == 0) col$axis else col$grid
+      ),
+      text_el(x0 - 6, y_of(ticks[j]) + 3.5, labels[j], 10, col$muted, anchor = "end")
+    )
   }
   n <- length(v)
   slot <- (x1 - x0) / n
-  bar_w <- max(1, min(24, slot - 2))   # thin bars with a 2 px gap between neighbors
+  bar_w <- max(1, min(24, slot - 2)) # thin bars with a 2 px gap between neighbors
   for (i in which(v > 0)) {
-    out <- c(out, column_path(x0 + (i - 1) * slot + (slot - bar_w) / 2, y_of(v[i]), bar_w,
-                              base_y - y_of(v[i]), col$series,
-                              tip_text(tip_label(at[i]), v[i], unit)))
+    out <- c(out, column_path(
+      x0 + (i - 1) * slot + (slot - bar_w) / 2, y_of(v[i]), bar_w,
+      base_y - y_of(v[i]), col$series,
+      tip_text(tip_label(at[i]), v[i], unit)
+    ))
   }
   peak <- which.max(v)
   cx <- min(max(x0 + (peak - 0.5) * slot, x0 + 12), x1 - 12)
   out <- c(out, text_el(cx, y_of(v[peak]) - 6, fmt_compact(v[peak]), 11, col$text, anchor = "middle"))
   out <- if (by == "label") {
     c(out, text_el(x0 + (seq_len(n) - 0.5) * slot, base_y + 16, axis_label(at), 10, col$muted,
-                   anchor = "middle"))
+      anchor = "middle"
+    ))
   } else {
-    c(out, text_el(x0, base_y + 16, axis_label(at[1]), 10, col$muted),
-      text_el(x1, base_y + 16, axis_label(at[n]), 10, col$muted, anchor = "end"))
+    c(
+      out, text_el(x0, base_y + 16, axis_label(at[1]), 10, col$muted),
+      text_el(x1, base_y + 16, axis_label(at[n]), 10, col$muted, anchor = "end")
+    )
   }
   paste(out, collapse = "\n")
 }
@@ -1388,25 +1626,33 @@ columns_svg <- function(data, x, w, col, unit, by = "day") {
 #' @keywords internal
 #' @examples
 #' data <- data.frame(label = c("rwf", "snp", "rghcard"), value = c(120, 45, 9))
-#' svg <- rghcard:::bars_svg(data = data, x = 24, w = 260,
-#'                           col = rghcard:::card_colors(theme = "light"),
-#'                           unit = c("star", "stars"))
+#' svg <- rghcard:::bars_svg(
+#'   data = data, x = 24, w = 260,
+#'   col = rghcard:::card_colors(theme = "light"),
+#'   unit = c("star", "stars")
+#' )
 #' cat(substr(svg, 1, 300))
 #' # the chart in the Plots pane, in the part of a card that it takes
-#' chart <- paste0('<svg xmlns="http://www.w3.org/2000/svg" width="308" height="240" ',
-#'                 'viewBox="0 210 308 240" font-family="sans-serif">', svg, "</svg>")
+#' chart <- paste0(
+#'   '<svg xmlns="http://www.w3.org/2000/svg" width="308" height="240" ',
+#'   'viewBox="0 210 308 240" font-family="sans-serif">', svg, "</svg>"
+#' )
 #' view_card(card = chart, where = "plots")
 bars_svg <- function(data, x, w, col, unit, fmt = NULL) {
-  if (!nrow(data)) return(text_el(x + w / 2, 330, "No data yet", 12, col$muted, anchor = "middle"))
+  if (!nrow(data)) {
+    return(text_el(x + w / 2, 330, "No data yet", 12, col$muted, anchor = "middle"))
+  }
   values <- if (is.null(fmt)) fmt_compact(data$value) else fmt(data$value)
   max_len <- w - max(text_width(values, 11)) - 8
   out <- character()
   for (i in seq_len(nrow(data))) {
     y <- 226 + (i - 1) * 40
     len <- max(2, data$value[i] / max(data$value) * max_len)
-    out <- c(out, text_el(x, y + 12, fit_text(data$label[i], 12, w), 12, col$text),
-             bar_path(x, y + 19, len, 10, col$series, tip_text(data$label[i], data$value[i], unit, fmt)),
-             text_el(x + len + 6, y + 28, values[i], 11, col$muted))
+    out <- c(
+      out, text_el(x, y + 12, fit_text(data$label[i], 12, w), 12, col$text),
+      bar_path(x, y + 19, len, 10, col$series, tip_text(data$label[i], data$value[i], unit, fmt)),
+      text_el(x + len + 6, y + 28, values[i], 11, col$muted)
+    )
   }
   paste(out, collapse = "\n")
 }
@@ -1423,12 +1669,16 @@ bars_svg <- function(data, x, w, col, unit, fmt = NULL) {
 #' @return A `<path>` element, as a character string.
 #' @keywords internal
 #' @examples
-#' rghcard:::column_path(x = 40, y = 300, w = 12, h = 120, fill = "#338ced",
-#'                       tip = "3 Dec 2026: 45 page views")
+#' rghcard:::column_path(
+#'   x = 40, y = 300, w = 12, h = 120, fill = "#338ced",
+#'   tip = "3 Dec 2026: 45 page views"
+#' )
 column_path <- function(x, y, w, h, fill, tip) {
   r <- min(4, w / 2, h)
-  sprintf('<path d="M%.2f,%.2f V%.2f A%.2f,%.2f 0 0 1 %.2f,%.2f H%.2f A%.2f,%.2f 0 0 1 %.2f,%.2f V%.2f Z" fill="%s"><title>%s</title></path>',
-          x, y + h, y + r, r, r, x + r, y, x + w - r, r, r, x + w, y + r, y + h, fill, esc(tip))
+  sprintf(
+    '<path d="M%.2f,%.2f V%.2f A%.2f,%.2f 0 0 1 %.2f,%.2f H%.2f A%.2f,%.2f 0 0 1 %.2f,%.2f V%.2f Z" fill="%s"><title>%s</title></path>',
+    x, y + h, y + r, r, r, x + r, y, x + w - r, r, r, x + w, y + r, y + h, fill, esc(tip)
+  )
 }
 ##########################################################################################
 # BAR PATH
@@ -1446,9 +1696,11 @@ column_path <- function(x, y, w, h, fill, tip) {
 #' rghcard:::bar_path(x = 24, y = 245, len = 180, h = 10, fill = "#338ced", tip = "rwf: 120 stars")
 bar_path <- function(x, y, len, h, fill, tip) {
   r <- min(4, h / 2, len)
-  sprintf('<path d="M%.2f,%.2f H%.2f A%.2f,%.2f 0 0 1 %.2f,%.2f V%.2f A%.2f,%.2f 0 0 1 %.2f,%.2f H%.2f Z" fill="%s"><title>%s</title></path>',
-          x, y, x + len - r, r, r, x + len, y + r, y + h - r, r, r, x + len - r, y + h, x, fill,
-          esc(tip))
+  sprintf(
+    '<path d="M%.2f,%.2f H%.2f A%.2f,%.2f 0 0 1 %.2f,%.2f V%.2f A%.2f,%.2f 0 0 1 %.2f,%.2f H%.2f Z" fill="%s"><title>%s</title></path>',
+    x, y, x + len - r, r, r, x + len, y + r, y + h - r, r, r, x + len - r, y + h, x, fill,
+    esc(tip)
+  )
 }
 ##########################################################################################
 # RING
@@ -1469,16 +1721,22 @@ bar_path <- function(x, y, len, h, fill, tip) {
 #' @keywords internal
 #' @examples
 #' data <- data.frame(label = c("R", "Python", "TeX", "Other"), value = c(1781, 267, 155, 276))
-#' svg <- rghcard:::ring_svg(data = data, x = 24, w = 260,
-#'                           col = rghcard:::card_colors(theme = "light"),
-#'                           unit = c("commit", "commits"))
+#' svg <- rghcard:::ring_svg(
+#'   data = data, x = 24, w = 260,
+#'   col = rghcard:::card_colors(theme = "light"),
+#'   unit = c("commit", "commits")
+#' )
 #' cat(substr(svg, 1, 300))
 #' # the chart in the Plots pane, in the part of a card that it takes
-#' chart <- paste0('<svg xmlns="http://www.w3.org/2000/svg" width="308" height="240" ',
-#'                 'viewBox="0 210 308 240" font-family="sans-serif">', svg, "</svg>")
+#' chart <- paste0(
+#'   '<svg xmlns="http://www.w3.org/2000/svg" width="308" height="240" ',
+#'   'viewBox="0 210 308 240" font-family="sans-serif">', svg, "</svg>"
+#' )
 #' view_card(card = chart, where = "plots")
 ring_svg <- function(data, x, w, col, unit, fill = NULL, fmt = NULL) {
-  if (!nrow(data)) return(text_el(x + w / 2, 330, "No data yet", 12, col$muted, anchor = "middle"))
+  if (!nrow(data)) {
+    return(text_el(x + w / 2, 330, "No data yet", 12, col$muted, anchor = "middle"))
+  }
   total <- sum(data$value)
   share <- data$value / total
   # shares as GitHub gives them in the language bar of a repository, without a trailing .0
@@ -1499,8 +1757,10 @@ ring_svg <- function(data, x, w, col, unit, fill = NULL, fmt = NULL) {
     tip_text(data$label[i], data$value[i], unit, fmt)
   }, ""), " (", pct, ")")
   out <- if (nrow(data) == 1) {
-    sprintf(paste0('<circle cx="%.2f" cy="%.2f" r="%.2f" fill="none" stroke="%s" stroke-width="%.2f">',
-                   '<title>%s</title></circle>'), cx, cy, (r_out + r_in) / 2, fill, r_out - r_in, esc(tips))
+    sprintf(paste0(
+      '<circle cx="%.2f" cy="%.2f" r="%.2f" fill="none" stroke="%s" stroke-width="%.2f">',
+      "<title>%s</title></circle>"
+    ), cx, cy, (r_out + r_in) / 2, fill, r_out - r_in, esc(tips))
   } else {
     ends <- cumsum(share) * 2 * pi
     vapply(seq_len(nrow(data)), function(i) {
@@ -1509,16 +1769,21 @@ ring_svg <- function(data, x, w, col, unit, fill = NULL, fmt = NULL) {
   }
   # the total in the middle, smaller when it is long, as a size in bytes
   middle <- if (is.null(fmt)) fmt_compact(total) else fmt(total)
-  out <- c(out, text_el(cx, cy + 1, middle, if (nchar(middle) > 5) 15 else 18, col$text, 600, "middle"),
-           text_el(cx, cy + 15, if (total == 1) unit[1] else unit[2], 10, col$muted,
-                   anchor = "middle"))
+  out <- c(
+    out, text_el(cx, cy + 1, middle, if (nchar(middle) > 5) 15 else 18, col$text, 600, "middle"),
+    text_el(cx, cy + 15, if (total == 1) unit[1] else unit[2], 10, col$muted,
+      anchor = "middle"
+    )
+  )
   # the legend, in the order of the ring, its rows 22 pixels apart around the middle of the ring
   for (i in seq_len(nrow(data))) {
     y <- cy + 4 + (i - (nrow(data) + 1) / 2) * 22
-    out <- c(out,
-             sprintf('<rect x="%.1f" y="%.1f" width="10" height="10" rx="2" fill="%s"/>', x, y - 9, fill[i]),
-             text_el(x + 16, y, fit_text(data$label[i], 12, legend_w - 16 - pct_w - 4), 12, col$text),
-             text_el(x + legend_w, y, pct[i], 11, col$muted, anchor = "end"))
+    out <- c(
+      out,
+      sprintf('<rect x="%.1f" y="%.1f" width="10" height="10" rx="2" fill="%s"/>', x, y - 9, fill[i]),
+      text_el(x + 16, y, fit_text(data$label[i], 12, legend_w - 16 - pct_w - 4), 12, col$text),
+      text_el(x + legend_w, y, pct[i], 11, col$muted, anchor = "end")
+    )
   }
   paste(out[nzchar(out)], collapse = "\n")
 }
@@ -1537,18 +1802,26 @@ ring_svg <- function(data, x, w, col, unit, fill = NULL, fmt = NULL) {
 #' @return A `<path>` element, as a character string, or `""`.
 #' @keywords internal
 #' @examples
-#' rghcard:::ring_path(cx = 200, cy = 318, r_out = 54, r_in = 37, from = 0, to = pi / 2,
-#'                     fill = "#198CE7", tip = "R: 1,781 commits (25%)")
+#' rghcard:::ring_path(
+#'   cx = 200, cy = 318, r_out = 54, r_in = 37, from = 0, to = pi / 2,
+#'   fill = "#198CE7", tip = "R: 1,781 commits (25%)"
+#' )
 ring_path <- function(cx, cy, r_out, r_in, from, to, fill, tip) {
   # 1 pixel at radius r is an angle of asin(1 / r): more at the inner edge than at the outer
   a0 <- from + asin(1 / c(r_out, r_in))
   a1 <- to - asin(1 / c(r_out, r_in))
-  if (any(a1 <= a0)) return("")
+  if (any(a1 <= a0)) {
+    return("")
+  }
   x <- function(r, a) cx + r * sin(a)
   y <- function(r, a) cy - r * cos(a)
-  sprintf(paste0('<path d="M%.2f,%.2f A%.2f,%.2f 0 %d 1 %.2f,%.2f L%.2f,%.2f A%.2f,%.2f 0 %d 0 %.2f,%.2f Z" ',
-                 'fill="%s"><title>%s</title></path>'),
-          x(r_out, a0[1]), y(r_out, a0[1]), r_out, r_out, as.integer(a1[1] - a0[1] > pi),
-          x(r_out, a1[1]), y(r_out, a1[1]), x(r_in, a1[2]), y(r_in, a1[2]), r_in, r_in,
-          as.integer(a1[2] - a0[2] > pi), x(r_in, a0[2]), y(r_in, a0[2]), fill, esc(tip))
+  sprintf(
+    paste0(
+      '<path d="M%.2f,%.2f A%.2f,%.2f 0 %d 1 %.2f,%.2f L%.2f,%.2f A%.2f,%.2f 0 %d 0 %.2f,%.2f Z" ',
+      'fill="%s"><title>%s</title></path>'
+    ),
+    x(r_out, a0[1]), y(r_out, a0[1]), r_out, r_out, as.integer(a1[1] - a0[1] > pi),
+    x(r_out, a1[1]), y(r_out, a1[1]), x(r_in, a1[2]), y(r_in, a1[2]), r_in, r_in,
+    as.integer(a1[2] - a0[2] > pi), x(r_in, a0[2]), y(r_in, a0[2]), fill, esc(tip)
+  )
 }

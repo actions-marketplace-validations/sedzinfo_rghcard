@@ -73,34 +73,42 @@ collect_stats <- function(user = NULL, dir = "rghcard-data", token = NULL,
   # handler marks a refused token with FALSE and stops outside tryCatch(): an error raised in a
   # handler would be caught by the `error` handler after it, which tryCatch() wraps around it
   me <- tryCatch(gh_api("/user", token = token)$login,
-                 http_error_401 = function(e) if (token_given(token)) FALSE,
-                 error = function(e) NULL)
+    http_error_401 = function(e) if (token_given(token)) FALSE,
+    error = function(e) NULL
+  )
   if (isFALSE(me)) stop(refused_token, call. = FALSE)
   if (is.null(user)) {
     user <- if (!is.null(me)) me else Sys.getenv("GITHUB_REPOSITORY_OWNER")
     if (!nzchar(user)) {
       stop("Give `user`, or a GitHub token of the user in the GITHUB_PAT environment variable.",
-           call. = FALSE)
+        call. = FALSE
+      )
     }
   }
   own <- !is.null(me) && tolower(me) == tolower(user)
 
   repos <- if (own) {
-    gh_api("/user/repos", affiliation = "owner", per_page = 100, .limit = Inf,
-           .progress = FALSE, token = token)
+    gh_api("/user/repos",
+      affiliation = "owner", per_page = 100, .limit = Inf,
+      .progress = FALSE, token = token
+    )
   } else {
-    gh_api("/users/{user}/repos", user = user, type = "owner", per_page = 100, .limit = Inf,
-           .progress = FALSE, token = token)
+    gh_api("/users/{user}/repos",
+      user = user, type = "owner", per_page = 100, .limit = Inf,
+      .progress = FALSE, token = token
+    )
   }
   repos <- repos[(include_private | !lgl(repos, "private")) & (include_forks | !lgl(repos, "fork"))]
   repo_names <- chr(repos, "name")
 
-  today <- as.Date(Sys.time(), tz = "UTC")   # GitHub counts days in UTC
+  today <- as.Date(Sys.time(), tz = "UTC") # GitHub counts days in UTC
   since <- today - actions_days
   rows <- list()
-  message("Reading ", length(repo_names), if (length(repo_names) == 1) " repository" else " repositories",
-          " of ", user,
-          if (own) "" else " (public statistics: the traffic needs a token of the user)")
+  message(
+    "Reading ", length(repo_names), if (length(repo_names) == 1) " repository" else " repositories",
+    " of ", user,
+    if (own) "" else " (public statistics: the traffic needs a token of the user)"
+  )
   traffic_read <- 0
   # the languages and the stars are read whole, so a repository that GitHub did not answer for
   # would be missing from them: then the tables of the collection before are kept
@@ -112,88 +120,118 @@ collect_stats <- function(user = NULL, dir = "rghcard-data", token = NULL,
       views <- gh_get("/repos/{owner}/{repo}/traffic/views", owner = user, repo = repo, token = token)
       if (!is.null(views)) {
         traffic_read <- traffic_read + 1
-        clones <- gh_get("/repos/{owner}/{repo}/traffic/clones", owner = user, repo = repo,
-                         token = token)
+        clones <- gh_get("/repos/{owner}/{repo}/traffic/clones",
+          owner = user, repo = repo,
+          token = token
+        )
         rows$views[[repo]] <- traffic_days(views$views, repo)
         rows$clones[[repo]] <- traffic_days(clones$clones, repo)
         # GitHub's own totals of its 14 days: a visitor of several days counts once
-        rows$traffic[[repo]] <- data.frame(fetched = format(today), repo = repo,
-                                           views = or_na(views$count), visitors = or_na(views$uniques),
-                                           clones = or_na(clones$count), cloners = or_na(clones$uniques))
-        referrers <- gh_get("/repos/{owner}/{repo}/traffic/popular/referrers", owner = user,
-                            repo = repo, token = token)
+        rows$traffic[[repo]] <- data.frame(
+          fetched = format(today), repo = repo,
+          views = or_na(views$count), visitors = or_na(views$uniques),
+          clones = or_na(clones$count), cloners = or_na(clones$uniques)
+        )
+        referrers <- gh_get("/repos/{owner}/{repo}/traffic/popular/referrers",
+          owner = user,
+          repo = repo, token = token
+        )
         if (length(referrers)) {
-          rows$referrers[[repo]] <- data.frame(fetched = format(today), repo = repo,
-                                               referrer = chr(referrers, "referrer"),
-                                               count = num(referrers, "count"),
-                                               uniques = num(referrers, "uniques"))
+          rows$referrers[[repo]] <- data.frame(
+            fetched = format(today), repo = repo,
+            referrer = chr(referrers, "referrer"),
+            count = num(referrers, "count"),
+            uniques = num(referrers, "uniques")
+          )
         }
-        pages <- gh_get("/repos/{owner}/{repo}/traffic/popular/paths", owner = user, repo = repo,
-                        token = token)
+        pages <- gh_get("/repos/{owner}/{repo}/traffic/popular/paths",
+          owner = user, repo = repo,
+          token = token
+        )
         if (length(pages)) {
-          rows$pages[[repo]] <- data.frame(fetched = format(today), repo = repo,
-                                           path = chr(pages, "path"), title = chr(pages, "title"),
-                                           count = num(pages, "count"), uniques = num(pages, "uniques"))
+          rows$pages[[repo]] <- data.frame(
+            fetched = format(today), repo = repo,
+            path = chr(pages, "path"), title = chr(pages, "title"),
+            count = num(pages, "count"), uniques = num(pages, "uniques")
+          )
         }
       }
     }
     # the watchers, which the list of repositories gives as the stars
-    watchers[[repo]] <- or_na(gh_get("/repos/{owner}/{repo}", owner = user, repo = repo,
-                                     token = token)$subscribers_count)
+    watchers[[repo]] <- or_na(gh_get("/repos/{owner}/{repo}",
+      owner = user, repo = repo,
+      token = token
+    )$subscribers_count)
     languages <- gh_get("/repos/{owner}/{repo}/languages", owner = user, repo = repo, token = token)
     if (is.null(languages)) {
       languages_read <- FALSE
     } else if (length(languages)) {
-      rows$languages[[repo]] <- data.frame(repo = repo, language = names(languages),
-                                           bytes = vapply(languages, as.numeric, 0, USE.NAMES = FALSE))
+      rows$languages[[repo]] <- data.frame(
+        repo = repo, language = names(languages),
+        bytes = vapply(languages, as.numeric, 0, USE.NAMES = FALSE)
+      )
     }
     if (isTRUE(repos[[match(repo, repo_names)]]$stargazers_count > 0)) {
       # the stars of each day, from GitHub's weekly history of them, which it gives to anyone: the
       # time of each star it gives only to the owners, and not to every token of theirs
-      weeks <- gh_all("/repos/{owner}/{repo}/stargazers/history", owner = user, repo = repo,
-                      token = token)
+      weeks <- gh_all("/repos/{owner}/{repo}/stargazers/history",
+        owner = user, repo = repo,
+        token = token
+      )
       if (is.null(weeks)) {
         stars_read <- FALSE
       } else {
         rows$stars[[repo]] <- split_star_weeks(weeks, repo)
       }
     }
-    for (release in gh_all("/repos/{owner}/{repo}/releases", owner = user, repo = repo,
-                           token = token)) {
+    for (release in gh_all("/repos/{owner}/{repo}/releases",
+      owner = user, repo = repo,
+      token = token
+    )) {
       if (length(release$assets)) {
         rows$releases[[paste(repo, release$tag_name)]] <-
-          data.frame(fetched = format(today), repo = repo, release = release$tag_name,
-                     file = chr(release$assets, "name"),
-                     downloads = num(release$assets, "download_count"))
+          data.frame(
+            fetched = format(today), repo = repo, release = release$tag_name,
+            file = chr(release$assets, "name"),
+            downloads = num(release$assets, "download_count")
+          )
       }
     }
     page <- 1
     repeat {
-      runs <- gh_get("/repos/{owner}/{repo}/actions/runs", owner = user, repo = repo,
-                     created = paste0(">=", since), per_page = 100, page = page, token = token)
+      runs <- gh_get("/repos/{owner}/{repo}/actions/runs",
+        owner = user, repo = repo,
+        created = paste0(">=", since), per_page = 100, page = page, token = token
+      )
       if (!length(runs$workflow_runs)) break
       rows$actions[[paste(repo, page)]] <-
-        data.frame(id = sprintf("%.0f", num(runs$workflow_runs, "id")), repo = repo,
-                   workflow = chr(runs$workflow_runs, "name"),
-                   event = chr(runs$workflow_runs, "event"),
-                   conclusion = chr(runs$workflow_runs, "conclusion"),
-                   created = chr(runs$workflow_runs, "created_at"),
-                   started = chr(runs$workflow_runs, "run_started_at"),
-                   # a run still going, such as the one of this collection, ends at the next one
-                   finished = ifelse(chr(runs$workflow_runs, "status") == "completed",
-                                     chr(runs$workflow_runs, "updated_at"), NA_character_))
+        data.frame(
+          id = sprintf("%.0f", num(runs$workflow_runs, "id")), repo = repo,
+          workflow = chr(runs$workflow_runs, "name"),
+          event = chr(runs$workflow_runs, "event"),
+          conclusion = chr(runs$workflow_runs, "conclusion"),
+          created = chr(runs$workflow_runs, "created_at"),
+          started = chr(runs$workflow_runs, "run_started_at"),
+          # a run still going, such as the one of this collection, ends at the next one
+          finished = ifelse(chr(runs$workflow_runs, "status") == "completed",
+            chr(runs$workflow_runs, "updated_at"), NA_character_
+          )
+        )
       if (page * 100 >= runs$total_count) break
       page <- page + 1
     }
   }
   if (own && length(repo_names) && traffic_read == 0) {
     warning("The token could not read the traffic of any repository: a fine-grained token needs ",
-            "the permission Administration: Read-only, a classic one the repo scope.",
-            call. = FALSE)
+      "the permission Administration: Read-only, a classic one the repo scope.",
+      call. = FALSE
+    )
   }
   if (!stars_read) {
     warning("GitHub did not give the star history of every repository, so the history keeps the ",
-            "stars of the collection before.", call. = FALSE)
+      "stars of the collection before.",
+      call. = FALSE
+    )
   }
   contrib <- collect_contributions(user, contributions_token, include_private, include_forks, today)
   if (is.null(contrib)) {
@@ -202,26 +240,32 @@ collect_stats <- function(user = NULL, dir = "rghcard-data", token = NULL,
   person <- gh_get("/users/{user}", user = user, token = token)
   # a table read whole and found empty replaces the one before, which a table not read keeps
   whole <- function(name, read) {
-    if (!read) return(NULL)
+    if (!read) {
+      return(NULL)
+    }
     if (is.null(bind(rows[[name]]))) empty_table(name) else bind(rows[[name]])
   }
 
   new <- list(
-    repos = data.frame(date = rep(format(today), length(repos)), repo = repo_names,
-                       private = lgl(repos, "private"), fork = lgl(repos, "fork"),
-                       archived = lgl(repos, "archived"), stars = num(repos, "stargazers_count"),
-                       forks = num(repos, "forks_count"), watchers = unname(watchers),
-                       open_issues = num(repos, "open_issues_count"),
-                       size_mb = round(num(repos, "size") / 1024, 1),
-                       language = chr(repos, "language"),
-                       last_push = substr(chr(repos, "pushed_at"), 1, 10)),
+    repos = data.frame(
+      date = rep(format(today), length(repos)), repo = repo_names,
+      private = lgl(repos, "private"), fork = lgl(repos, "fork"),
+      archived = lgl(repos, "archived"), stars = num(repos, "stargazers_count"),
+      forks = num(repos, "forks_count"), watchers = unname(watchers),
+      open_issues = num(repos, "open_issues_count"),
+      size_mb = round(num(repos, "size") / 1024, 1),
+      language = chr(repos, "language"),
+      last_push = substr(chr(repos, "pushed_at"), 1, 10)
+    ),
     views = bind(rows$views), clones = bind(rows$clones), traffic = bind(rows$traffic),
     referrers = bind(rows$referrers), pages = bind(rows$pages), releases = bind(rows$releases),
     actions = bind(rows$actions), languages = whole("languages", languages_read),
     stars = whole("stars", stars_read),
     profile = if (!is.null(person)) {
-      data.frame(date = format(today), followers = or_na(person$followers),
-                 following = or_na(person$following))
+      data.frame(
+        date = format(today), followers = or_na(person$followers),
+        following = or_na(person$following)
+      )
     },
     contributions = contrib$contributions, commits = contrib$commits,
     contribution_types = contrib$contribution_types
@@ -238,9 +282,14 @@ collect_stats <- function(user = NULL, dir = "rghcard-data", token = NULL,
   if (!is.null(dir)) {
     dir.create(dir, showWarnings = FALSE, recursive = TRUE)
     for (name in names(stats)) write_table(stats[[name]], dir, name)
-    utils::write.csv(data.frame(user = user, updated = format(today),
-                                joined = if (is.na(joined)) NA_character_ else format(joined)),
-                     file.path(dir, "meta.csv"), row.names = FALSE)
+    utils::write.csv(
+      data.frame(
+        user = user, updated = format(today),
+        joined = if (is.na(joined)) NA_character_ else format(joined)
+      ),
+      file.path(dir, "meta.csv"),
+      row.names = FALSE
+    )
   }
   invisible(new_stats(stats, user, today, joined))
 }
@@ -282,17 +331,27 @@ refused_token <- paste(
 #' @keywords internal
 #' @examples
 #' \dontrun{
-#' contrib <- rghcard:::collect_contributions(user = "octocat", token = NULL,
-#'                                            include_private = FALSE, include_forks = FALSE,
-#'                                            today = Sys.Date())
+#' contrib <- rghcard:::collect_contributions(
+#'   user = "octocat", token = NULL,
+#'   include_private = FALSE, include_forks = FALSE,
+#'   today = Sys.Date()
+#' )
 #' tail(contrib$contributions)
 #' }
 collect_contributions <- function(user, token, include_private, include_forks, today) {
-  info <- tryCatch(gh_api("POST /graphql", token = token, variables = list(login = user),
-                          query = paste("query($login: String!) { user(login: $login) {",
-                                        "createdAt contributionsCollection { contributionYears } } }")),
-                   error = function(e) NULL)$data$user
-  if (is.null(info)) return(NULL)
+  info <- tryCatch(
+    gh_api("POST /graphql",
+      token = token, variables = list(login = user),
+      query = paste(
+        "query($login: String!) { user(login: $login) {",
+        "createdAt contributionsCollection { contributionYears } } }"
+      )
+    ),
+    error = function(e) NULL
+  )$data$user
+  if (is.null(info)) {
+    return(NULL)
+  }
   joined <- as.Date(substr(info$createdAt, 1, 10))
   query <- paste(
     "query($login: String!, $from: DateTime!, $to: DateTime!) { user(login: $login) {",
@@ -302,30 +361,43 @@ collect_contributions <- function(user, token, include_private, include_forks, t
     "contributionCalendar { weeks { contributionDays { date contributionCount } } }",
     "commitContributionsByRepository(maxRepositories: 100) {",
     "repository { name owner { login } isPrivate isFork primaryLanguage { name } }",
-    "contributions { totalCount } } } } }")
+    "contributions { totalCount } } } } }"
+  )
   now <- format(Sys.time(), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
   days <- list()
   commits <- list()
   types <- list()
   for (year in unlist(info$contributionsCollection$contributionYears)) {
-    to <- min(sprintf("%d-12-31T23:59:59Z", year), now)   # GitHub refuses a time to come
-    answer <- tryCatch(gh_api("POST /graphql", token = token, query = query,
-                              variables = list(login = user, from = sprintf("%d-01-01T00:00:00Z", year),
-                                               to = to)),
-                       error = function(e) NULL)
+    to <- min(sprintf("%d-12-31T23:59:59Z", year), now) # GitHub refuses a time to come
+    answer <- tryCatch(
+      gh_api("POST /graphql",
+        token = token, query = query,
+        variables = list(
+          login = user, from = sprintf("%d-01-01T00:00:00Z", year),
+          to = to
+        )
+      ),
+      error = function(e) NULL
+    )
     found <- answer$data$user$contributionsCollection
-    if (is.null(found)) return(NULL)   # a part of the contributions would be wrong
+    if (is.null(found)) {
+      return(NULL)
+    } # a part of the contributions would be wrong
     calendar <- unlist(lapply(found$contributionCalendar$weeks, `[[`, "contributionDays"),
-                       recursive = FALSE)
-    days[[as.character(year)]] <- data.frame(date = chr(calendar, "date"),
-                                             count = num(calendar, "contributionCount"))
+      recursive = FALSE
+    )
+    days[[as.character(year)]] <- data.frame(
+      date = chr(calendar, "date"),
+      count = num(calendar, "contributionCount")
+    )
     types[[as.character(year)]] <- data.frame(
       year = as.character(year), commits = or_na(found$totalCommitContributions),
       issues = or_na(found$totalIssueContributions),
       pull_requests = or_na(found$totalPullRequestContributions),
       reviews = or_na(found$totalPullRequestReviewContributions),
       repositories = or_na(found$totalRepositoryContributions),
-      private = or_na(found$restrictedContributionsCount))
+      private = or_na(found$restrictedContributionsCount)
+    )
     by_repo <- found$commitContributionsByRepository
     repo <- lapply(by_repo, `[[`, "repository")
     keep <- (include_private | !lgl(repo, "isPrivate")) & (include_forks | !lgl(repo, "isFork"))
@@ -344,10 +416,12 @@ collect_contributions <- function(user, token, include_private, include_forks, t
   if (!is.null(days)) {
     days <- days[as.Date(days$date) >= joined & as.Date(days$date) <= today, , drop = FALSE]
   }
-  list(contributions = if (is.null(days)) empty_table("contributions") else days,
-       commits = if (is.null(bind(commits))) empty_table("commits") else bind(commits),
-       contribution_types = if (is.null(bind(types))) empty_table("contribution_types") else bind(types),
-       joined = joined)
+  list(
+    contributions = if (is.null(days)) empty_table("contributions") else days,
+    commits = if (is.null(bind(commits))) empty_table("commits") else bind(commits),
+    contribution_types = if (is.null(bind(types))) empty_table("contribution_types") else bind(types),
+    joined = joined
+  )
 }
 ##########################################################################################
 # READ STATISTICS
@@ -634,10 +708,10 @@ get_example_stats <- function() {
 #'   [plot_stats_card()] and the other card functions draw them.
 #' @examples
 #' stats <- get_example_stats()
-#' stats                     # a summary
-#' names(stats)              # the 14 tables
-#' head(stats$views)         # one of them
-#' attr(stats, "updated")    # the day of the last collection
+#' stats # a summary
+#' names(stats) # the 14 tables
+#' head(stats$views) # one of them
+#' attr(stats, "updated") # the day of the last collection
 #'
 #' # the page views of all the repositories per day, the days as dates
 #' views <- aggregate(count ~ date, data = stats$views, FUN = sum)
@@ -661,18 +735,24 @@ NULL
 print.rghcard_stats <- function(x, ...) {
   repos <- x$repos[x$repos$date == suppressWarnings(max(x$repos$date)), ]
   cat("GitHub statistics of ", attr(x, "user"), ", collected until ", format(attr(x, "updated")),
-      "\n", sep = "")
+    "\n",
+    sep = ""
+  )
   cat(nrow(repos), " repositories, ", sum(repos$stars), " stars", sep = "")
   if (nrow(x$views)) {
     cat(", traffic from ", min(x$views$date), " to ", max(x$views$date), sep = "")
   }
   if (nrow(x$contributions)) {
     cat(", ", format(sum(x$contributions$count), big.mark = ","), " contributions since ",
-        min(x$contributions$date), sep = "")
+      min(x$contributions$date),
+      sep = ""
+    )
   }
   rows <- vapply(x, nrow, 0)
-  cat("\nTables:", paste0(names(x), " (", rows, ifelse(rows == 1, " row)", " rows)"), collapse = ", "),
-      "\n")
+  cat(
+    "\nTables:", paste0(names(x), " (", rows, ifelse(rows == 1, " row)", " rows)"), collapse = ", "),
+    "\n"
+  )
   cat("Each table is a data frame, such as stats$views: ?rghcard_stats describes their columns.\n")
   invisible(x)
 }
@@ -693,8 +773,10 @@ print.rghcard_stats <- function(x, ...) {
 #' tables <- stats::setNames(lapply(names, rghcard:::empty_table), names)
 #' rghcard:::new_stats(stats = tables, user = "example-user", updated = as.Date("2026-12-03"))
 new_stats <- function(stats, user, updated, joined = as.Date(NA)) {
-  structure(stats, class = c("rghcard_stats", "list"), user = user, updated = updated,
-            joined = joined)
+  structure(stats,
+    class = c("rghcard_stats", "list"), user = user, updated = updated,
+    joined = joined
+  )
 }
 ##########################################################################################
 # TRAFFIC DAYS
@@ -708,13 +790,19 @@ new_stats <- function(stats, user, updated, joined = as.Date(NA)) {
 #'   there are no days.
 #' @keywords internal
 #' @examples
-#' days <- list(list(timestamp = "2026-12-01T00:00:00Z", count = 45, uniques = 9),
-#'              list(timestamp = "2026-12-02T00:00:00Z", count = 10, uniques = 3))
+#' days <- list(
+#'   list(timestamp = "2026-12-01T00:00:00Z", count = 45, uniques = 9),
+#'   list(timestamp = "2026-12-02T00:00:00Z", count = 10, uniques = 3)
+#' )
 #' rghcard:::traffic_days(days = days, repo = "rwf")
 traffic_days <- function(days, repo) {
-  if (!length(days)) return(NULL)
-  data.frame(repo = repo, date = substr(chr(days, "timestamp"), 1, 10), count = num(days, "count"),
-             uniques = num(days, "uniques"))
+  if (!length(days)) {
+    return(NULL)
+  }
+  data.frame(
+    repo = repo, date = substr(chr(days, "timestamp"), 1, 10), count = num(days, "count"),
+    uniques = num(days, "uniques")
+  )
 }
 ##########################################################################################
 # STAR DAYS
@@ -730,8 +818,10 @@ traffic_days <- function(days, repo) {
 #'   there are none.
 #' @keywords internal
 #' @examples
-#' weeks <- list(list(week = 1736035200, total = 1, days = list(0, 0, 0, 0, 1, 0, 0)),
-#'               list(week = 1735430400, total = 0, days = list(0, 0, 0, 0, 0, 0, 0)))
+#' weeks <- list(
+#'   list(week = 1736035200, total = 1, days = list(0, 0, 0, 0, 1, 0, 0)),
+#'   list(week = 1735430400, total = 0, days = list(0, 0, 0, 0, 0, 0, 0))
+#' )
 #' rghcard:::split_star_weeks(weeks = weeks, repo = "rwf")
 split_star_weeks <- function(weeks, repo) {
   days <- bind(lapply(weeks, function(week) {
@@ -739,9 +829,13 @@ split_star_weeks <- function(weeks, repo) {
     sunday <- as.Date(floor(as.numeric(week$week) / 86400), origin = "1970-01-01")
     data.frame(date = format(sunday + seq_along(count) - 1), count = count)
   }))
-  if (is.null(days)) return(NULL)
+  if (is.null(days)) {
+    return(NULL)
+  }
   days <- days[days$count > 0, , drop = FALSE]
-  if (!nrow(days)) return(NULL)
+  if (!nrow(days)) {
+    return(NULL)
+  }
   days <- days[order(days$date), , drop = FALSE]
   data.frame(repo = repo, date = days$date, count = days$count)
 }
