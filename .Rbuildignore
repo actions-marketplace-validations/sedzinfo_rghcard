@@ -14,3 +14,4 @@
 ^data-raw$
 ^action\.yml$
 ^man/figures$
+^TODO\.md$
