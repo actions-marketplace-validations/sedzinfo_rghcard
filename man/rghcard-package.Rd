@@ -18,11 +18,11 @@ Useful links:
 
 }
 \author{
-\strong{Maintainer}: Dimitrios Zacharatos \email{dzacharatos@yahoo.com} (\href{https://orcid.org/0000-0003-1789-8294}{ORCID})
+\strong{Maintainer}: Dimitrios Zacharatos \email{dzacharatos@hotmail.com} (\href{https://orcid.org/0000-0003-1789-8294}{ORCID})
 
 Authors:
 \itemize{
-  \item Dimitrios Zacharatos \email{dzacharatos@yahoo.com} (\href{https://orcid.org/0000-0003-1789-8294}{ORCID})
+  \item Dimitrios Zacharatos \email{dzacharatos@hotmail.com} (\href{https://orcid.org/0000-0003-1789-8294}{ORCID})
 }
 
 }
