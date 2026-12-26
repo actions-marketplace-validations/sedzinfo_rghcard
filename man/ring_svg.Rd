@@ -32,7 +32,10 @@ little smaller and thinner when the names of the legend need the room. Each part
 value and share as a tooltip, where the SVG itself is shown, not a PNG of it.
 }
 \examples{
-data <- data.frame(label = c("R", "Python", "TeX", "Other"), value = c(1781, 267, 155, 276))
+data <- data.frame(
+  label = c("R", "Python", "TeX", "Other"),
+  value = c(1781, 267, 155, 276)
+)
 svg <- rghcard:::ring_svg(
   data = data, x = 24, w = 260,
   col = rghcard:::card_colors(theme = "light"),

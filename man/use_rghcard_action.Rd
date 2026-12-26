@@ -62,7 +62,9 @@ left out of both.
 }
 \examples{
 # the README code that shows the cards, which use_rghcard_action() prints
-cat(generate_card_snippet(themes = "dark", cards = c("contributions", "stats")))
+cat(
+  generate_card_snippet(themes = "dark", cards = c("contributions", "stats"))
+)
 
 \dontrun{
 # the workflow saved into your profile repository

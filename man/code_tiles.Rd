@@ -19,6 +19,8 @@ A dash stands for a number that was not collected, such as the watchers of a his
 before rghcard 0.4.0.
 }
 \examples{
-str(rghcard:::code_tiles(d = rghcard:::card_data(stats = get_example_stats(), days = 30)))
+str(rghcard:::code_tiles(
+  d = rghcard:::card_data(stats = get_example_stats(), days = 30)
+))
 }
 \keyword{internal}

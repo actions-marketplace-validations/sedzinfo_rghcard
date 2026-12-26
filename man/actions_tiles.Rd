@@ -22,6 +22,8 @@ rghcard 0.4.0 have no times: the run time then counts the runs that have them, a
 many.
 }
 \examples{
-str(rghcard:::actions_tiles(d = rghcard:::card_data(stats = get_example_stats(), days = 30)))
+str(rghcard:::actions_tiles(
+  d = rghcard:::card_data(stats = get_example_stats(), days = 30)
+))
 }
 \keyword{internal}

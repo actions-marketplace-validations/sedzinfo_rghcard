@@ -43,7 +43,9 @@
 #' @export
 #' @examples
 #' # the README code that shows the cards, which use_rghcard_action() prints
-#' cat(generate_card_snippet(themes = "dark", cards = c("contributions", "stats")))
+#' cat(
+#'   generate_card_snippet(themes = "dark", cards = c("contributions", "stats"))
+#' )
 #'
 #' \dontrun{
 #' # the workflow saved into your profile repository
@@ -129,7 +131,9 @@ use_rghcard_action <- function(path = ".", themes = c("dark", "light"),
 #' @examples
 #' cat(generate_card_snippet())
 #' cat(generate_card_snippet(cards = c("contributions", "stats")))
-#' cat(generate_card_snippet(themes = "dark", cards = "activity", format = "png"))
+#' cat(
+#'   generate_card_snippet(themes = "dark", cards = "activity", format = "png")
+#' )
 generate_card_snippet <- function(themes = c("dark", "light"),
                                   cards = c(
                                     "contributions", "stats", "activity", "visitors",

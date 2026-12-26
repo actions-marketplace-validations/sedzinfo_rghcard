@@ -66,17 +66,37 @@ or clone are never collected: GitHub does not give them for the traffic, and the
 usually public.
 }
 \examples{
-# the six cards, drawn from the example statistics and shown in the Plots pane
+# the six cards, drawn from the example statistics
+# and shown in the Plots pane
 stats <- get_example_stats()
-view_card(card = plot_contributions_card(stats = stats, file = NULL), where = "plots")
-view_card(card = plot_stats_card(stats = stats, file = NULL), where = "plots")
-view_card(card = plot_activity_card(stats = stats, file = NULL), where = "plots")
-view_card(card = plot_visitors_card(stats = stats, file = NULL), where = "plots")
-view_card(card = plot_actions_card(stats = stats, file = NULL), where = "plots")
-view_card(card = plot_code_card(stats = stats, file = NULL), where = "plots")
+view_card(
+  card = plot_contributions_card(stats = stats, file = NULL),
+  where = "plots"
+)
+view_card(
+  card = plot_stats_card(stats = stats, file = NULL),
+  where = "plots"
+)
+view_card(
+  card = plot_activity_card(stats = stats, file = NULL),
+  where = "plots"
+)
+view_card(
+  card = plot_visitors_card(stats = stats, file = NULL),
+  where = "plots"
+)
+view_card(
+  card = plot_actions_card(stats = stats, file = NULL),
+  where = "plots"
+)
+view_card(
+  card = plot_code_card(stats = stats, file = NULL),
+  where = "plots"
+)
 
 \dontrun{
-# your own statistics, saved in the folder rghcard-data, and the six cards saved as files
+# your own statistics, saved in the folder rghcard-data,
+# and the six cards saved as files
 stats <- collect_stats()
 plot_contributions_card(stats = stats, file = "rghcard-contributions.svg")
 plot_stats_card(stats = stats, file = "rghcard-stats.svg")

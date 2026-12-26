@@ -19,6 +19,8 @@ traffic. The visitors and cloners of the repositories are added up: someone who 
 counts twice. A dash stands for traffic that was not collected.
 }
 \examples{
-str(rghcard:::visitors_tiles(d = rghcard:::card_data(stats = get_example_stats(), days = 14)))
+str(rghcard:::visitors_tiles(
+  d = rghcard:::card_data(stats = get_example_stats(), days = 14)
+))
 }
 \keyword{internal}
