@@ -19,9 +19,9 @@ knitr::opts_knit$set(global.par = TRUE)
 
 The cards show a few numbers and charts out of the statistics that `collect_stats()` collects,
 and the statistics hold much more: the page views of each repository on each day, the sites that
-sent the visitors, each star with its time, each GitHub Actions run, and your contributions on
-each day since you joined GitHub. This article looks into them with base R. It uses the
-statistics of the made-up user of `get_example_stats()`; yours come from `collect_stats()`, or
+sent the visitors, the stars each repository got on each day, each GitHub Actions run, and your
+contributions on each day since you joined GitHub. This article looks into them with base R. It
+uses the statistics of the made-up user of `get_example_stats()`; yours come from `collect_stats()`, or
 from `read_stats()` once collected, as [Plot the cards in
 R](plot-cards.html#collect-your-statistics) shows.
 

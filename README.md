@@ -150,11 +150,11 @@ In a public profile repository, the cards and `rghcard-data/` are public:
 
 - the page views, unique visitors, clones and unique cloners of each repository per day, and its ten top referring sites and ten most viewed pages, with their counts;
 - the downloads of each release file, and your GitHub Actions runs, with their times;
-- the bytes of code of each repository in each language, and the time of each star;
+- the bytes of code of each repository in each language, and the stars it got each day;
 - how many followers you have, and how many users you follow;
 - your contributions per day and by type, which your profile shows anyway, and your commits per repository and year.
 
-Who visits, clones or stars your repositories is never collected: GitHub gives no names for the traffic, and rghcard keeps only the time of each star. Private repositories and forks are left out, and so are the commits in them, unless `include-private` or `include-forks` brings them in.
+Who visits, clones or stars your repositories is never collected: GitHub gives no names for the traffic, and rghcard keeps only the number of stars per day. Private repositories and forks are left out, and so are the commits in them, unless `include-private` or `include-forks` brings them in.
 
 ## Installation
 
