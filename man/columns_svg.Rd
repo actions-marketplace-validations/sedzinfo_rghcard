@@ -29,7 +29,10 @@ Each column has its day or month and its value as a tooltip, where the SVG itsel
 a PNG of it.
 }
 \examples{
-data <- data.frame(date = as.Date("2026-12-01") + 0:6, value = c(3, 0, 5, 2, 8, 1, 4))
+data <- data.frame(
+  date = as.Date("2026-12-01") + 0:6,
+  value = c(3, 0, 5, 2, 8, 1, 4)
+)
 svg <- rghcard:::columns_svg(
   data = data, x = 24, w = 260,
   col = rghcard:::card_colors(theme = "light"),

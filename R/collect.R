@@ -44,17 +44,37 @@
 #'   [read_stats()] reads the history again.
 #' @export
 #' @examples
-#' # the six cards, drawn from the example statistics and shown in the Plots pane
+#' # the six cards, drawn from the example statistics
+#' # and shown in the Plots pane
 #' stats <- get_example_stats()
-#' view_card(card = plot_contributions_card(stats = stats, file = NULL), where = "plots")
-#' view_card(card = plot_stats_card(stats = stats, file = NULL), where = "plots")
-#' view_card(card = plot_activity_card(stats = stats, file = NULL), where = "plots")
-#' view_card(card = plot_visitors_card(stats = stats, file = NULL), where = "plots")
-#' view_card(card = plot_actions_card(stats = stats, file = NULL), where = "plots")
-#' view_card(card = plot_code_card(stats = stats, file = NULL), where = "plots")
+#' view_card(
+#'   card = plot_contributions_card(stats = stats, file = NULL),
+#'   where = "plots"
+#' )
+#' view_card(
+#'   card = plot_stats_card(stats = stats, file = NULL),
+#'   where = "plots"
+#' )
+#' view_card(
+#'   card = plot_activity_card(stats = stats, file = NULL),
+#'   where = "plots"
+#' )
+#' view_card(
+#'   card = plot_visitors_card(stats = stats, file = NULL),
+#'   where = "plots"
+#' )
+#' view_card(
+#'   card = plot_actions_card(stats = stats, file = NULL),
+#'   where = "plots"
+#' )
+#' view_card(
+#'   card = plot_code_card(stats = stats, file = NULL),
+#'   where = "plots"
+#' )
 #'
 #' \dontrun{
-#' # your own statistics, saved in the folder rghcard-data, and the six cards saved as files
+#' # your own statistics, saved in the folder rghcard-data,
+#' # and the six cards saved as files
 #' stats <- collect_stats()
 #' plot_contributions_card(stats = stats, file = "rghcard-contributions.svg")
 #' plot_stats_card(stats = stats, file = "rghcard-stats.svg")
@@ -434,7 +454,9 @@ collect_contributions <- function(user, token, include_private, include_forks, t
 #'   [plot_stats_card()] and the other card functions draw them.
 #' @export
 #' @examples
-#' stats <- read_stats(dir = system.file("extdata", "example", package = "rghcard"))
+#' stats <- read_stats(
+#'   dir = system.file("extdata", "example", package = "rghcard")
+#' )
 #' stats
 #' head(stats$views)
 read_stats <- function(dir = "rghcard-data") {
@@ -458,7 +480,9 @@ read_stats <- function(dir = "rghcard-data") {
 #' @return A list with `user`, `updated` and `joined`, each `NA` where unknown.
 #' @keywords internal
 #' @examples
-#' rghcard:::read_meta(dir = system.file("extdata", "example", package = "rghcard"))
+#' rghcard:::read_meta(
+#'   dir = system.file("extdata", "example", package = "rghcard")
+#' )
 read_meta <- function(dir) {
   file <- file.path(dir, "meta.csv")
   meta <- if (file.exists(file)) utils::read.csv(file, colClasses = "character") else list()
@@ -769,9 +793,16 @@ print.rghcard_stats <- function(x, ...) {
 #' @return An `rghcard_stats` object.
 #' @keywords internal
 #' @examples
-#' names <- c("repos", "views", "clones", "releases", "actions", "contributions", "commits")
+#' names <- c(
+#'   "repos", "views", "clones", "releases",
+#'   "actions", "contributions", "commits"
+#' )
 #' tables <- stats::setNames(lapply(names, rghcard:::empty_table), names)
-#' rghcard:::new_stats(stats = tables, user = "example-user", updated = as.Date("2026-12-03"))
+#' rghcard:::new_stats(
+#'   stats = tables,
+#'   user = "example-user",
+#'   updated = as.Date("2026-12-03")
+#' )
 new_stats <- function(stats, user, updated, joined = as.Date(NA)) {
   structure(stats,
     class = c("rghcard_stats", "list"), user = user, updated = updated,

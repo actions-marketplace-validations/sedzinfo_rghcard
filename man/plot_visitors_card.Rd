@@ -58,7 +58,10 @@ them.
 }
 \examples{
 stats <- get_example_stats()
-view_card(card = plot_visitors_card(stats = stats, file = NULL), where = "plots")
+view_card(
+  card = plot_visitors_card(stats = stats, file = NULL),
+  where = "plots"
+)
 card <- plot_visitors_card(stats = stats, file = NULL, theme = "light")
 view_card(card = card, where = "plots")
 

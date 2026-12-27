@@ -58,7 +58,10 @@ are those in public repositories, unless \code{\link[=collect_stats]{collect_sta
 }
 \examples{
 stats <- get_example_stats()
-view_card(card = plot_contributions_card(stats = stats, file = NULL), where = "plots")
+view_card(
+  card = plot_contributions_card(stats = stats, file = NULL),
+  where = "plots"
+)
 card <- plot_contributions_card(stats = stats, file = NULL, theme = "light")
 view_card(card = card, where = "plots")
 

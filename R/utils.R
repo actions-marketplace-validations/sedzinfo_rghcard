@@ -350,7 +350,9 @@ write_table <- function(df, dir, name) {
 #' @return The data frames bound by rows, or `NULL` when there are none.
 #' @keywords internal
 #' @examples
-#' rghcard:::bind(x = list(data.frame(repo = "rwf"), NULL, data.frame(repo = "snp")))
+#' rghcard:::bind(
+#'   x = list(data.frame(repo = "rwf"), NULL, data.frame(repo = "snp"))
+#' )
 #' rghcard:::bind(x = list(NULL))
 bind <- function(x) {
   x <- Filter(Negate(is.null), x)
@@ -541,7 +543,11 @@ text_width <- function(x, size) nchar(x) * size * 0.6
 #' @return The texts that fit as they are, and the others cut short.
 #' @keywords internal
 #' @examples
-#' rghcard:::fit_text(x = c("rwf", "a-repository-with-a-long-name"), size = 12, width = 120)
+#' rghcard:::fit_text(
+#'   x = c("rwf", "a-repository-with-a-long-name"),
+#'   size = 12,
+#'   width = 120
+#' )
 fit_text <- function(x, size, width) {
   vapply(x, function(s) {
     if (text_width(s, size) <= width) {

@@ -27,11 +27,18 @@
 #'
 #' \dontrun{
 #' # the file that a card function saved, as it returns it
-#' file <- plot_code_card(stats = get_example_stats(), file = "rghcard-code.svg", theme = "light")
+#' file <- plot_code_card(
+#'   stats = get_example_stats(),
+#'   file = "rghcard-code.svg",
+#'   theme = "light"
+#' )
 #' view_card(card = file)
 #' view_card(card = file, where = "plots")
 #' # a PNG card, which the Plots pane shows through the png package
-#' file <- plot_stats_card(stats = get_example_stats(), file = "rghcard-stats.png")
+#' file <- plot_stats_card(
+#'   stats = get_example_stats(),
+#'   file = "rghcard-stats.png"
+#' )
 #' view_card(card = file, where = "plots")
 #' }
 view_card <- function(card, where = c("viewer", "plots")) {
@@ -55,7 +62,9 @@ view_card <- function(card, where = c("viewer", "plots")) {
 #' @return A list of `svg`, the SVG code, and `png`, the PNG file: one of them is `NULL`.
 #' @keywords internal
 #' @examples
-#' str(rghcard:::card_source(card = plot_stats_card(stats = get_example_stats(), file = NULL)))
+#' str(rghcard:::card_source(
+#'   card = plot_stats_card(stats = get_example_stats(), file = NULL)
+#' ))
 card_source <- function(card) {
   if (!is.character(card) || length(card) != 1 || is.na(card)) {
     stop("`card` must be a card: the file that a card function drew, or its SVG code.",
@@ -138,7 +147,10 @@ card_page <- function(source) {
 #' @examples
 #' \dontrun{
 #' # a card saved as a PNG file
-#' file <- plot_stats_card(stats = get_example_stats(), file = "rghcard-stats.png")
+#' file <- plot_stats_card(
+#'   stats = get_example_stats(),
+#'   file = "rghcard-stats.png"
+#' )
 #' rghcard:::png_width(file = file) # twice the width of the card
 #' view_card(card = file, where = "plots")
 #' }
@@ -224,7 +236,9 @@ makeContent.rghcard_card <- function(x) {
 #'   900 and 490 too if the root element lacks them.
 #' @keywords internal
 #' @examples
-#' rghcard:::svg_size(svg = plot_stats_card(stats = get_example_stats(), file = NULL))
+#' rghcard:::svg_size(
+#'   svg = plot_stats_card(stats = get_example_stats(), file = NULL)
+#' )
 svg_size <- function(svg) {
   root <- regmatches(svg, regexpr("<svg[^>]*>", svg))
   size <- suppressWarnings(as.numeric(c(

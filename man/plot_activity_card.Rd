@@ -57,7 +57,10 @@ same token as the contributions, so they are what the contributions card counts.
 }
 \examples{
 stats <- get_example_stats()
-view_card(card = plot_activity_card(stats = stats, file = NULL), where = "plots")
+view_card(
+  card = plot_activity_card(stats = stats, file = NULL),
+  where = "plots"
+)
 card <- plot_activity_card(stats = stats, file = NULL, theme = "light")
 view_card(card = card, where = "plots")
 

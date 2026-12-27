@@ -37,11 +37,18 @@ if (interactive()) view_card(card = card)
 
 \dontrun{
 # the file that a card function saved, as it returns it
-file <- plot_code_card(stats = get_example_stats(), file = "rghcard-code.svg", theme = "light")
+file <- plot_code_card(
+  stats = get_example_stats(),
+  file = "rghcard-code.svg",
+  theme = "light"
+)
 view_card(card = file)
 view_card(card = file, where = "plots")
 # a PNG card, which the Plots pane shows through the png package
-file <- plot_stats_card(stats = get_example_stats(), file = "rghcard-stats.png")
+file <- plot_stats_card(
+  stats = get_example_stats(),
+  file = "rghcard-stats.png"
+)
 view_card(card = file, where = "plots")
 }
 }
